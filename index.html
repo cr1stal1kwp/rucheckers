@@ -98,6 +98,22 @@
             background: rgba(229, 184, 105, 0.48);
         }
 
+        /* Пульсация карточки входящего реванша / приглашения в меню */
+        @keyframes inviteGlow {
+            0%, 100% {
+                border-color: rgba(251, 191, 36, 0.45);
+                box-shadow: 0 0 22px rgba(245, 158, 11, 0.18), 0 14px 36px rgba(0, 0, 0, 0.5);
+            }
+            50% {
+                border-color: rgba(251, 146, 60, 0.88);
+                box-shadow: 0 0 34px rgba(249, 115, 22, 0.32), 0 14px 36px rgba(0, 0, 0, 0.5);
+            }
+        }
+        .invite-card-glow {
+            animation: inviteGlow 2.4s ease-in-out infinite;
+            background: linear-gradient(135deg, rgba(58, 34, 14, 0.92) 0%, rgba(28, 19, 13, 0.96) 100%);
+        }
+
         /* Скрытие лобби в режиме игры/разбора */
         body.in-game-mode #lobby-view {
             display: none !important;
@@ -250,7 +266,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.16s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.18s ease;
             user-select: none;
         }
 
@@ -309,8 +325,8 @@
         }
 
         .piece-selected {
-            transform: translateY(-3px) scale(1.06);
-            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.9), 0 10px 18px rgba(0, 0, 0, 0.6);
+            transform: translateY(-4px) scale(1.07);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.92), 0 12px 20px rgba(0, 0, 0, 0.62);
         }
 
         /* Тихая золотисто-рубиновая подсветка шашек, обязанных бить */
@@ -327,8 +343,9 @@
         }
 
         .piece-turkish-dead {
-            opacity: 0.45;
-            filter: grayscale(0.5);
+            opacity: 0.42;
+            filter: grayscale(0.55) contrast(0.9);
+            transform: scale(0.92);
         }
 
         .move-dot {
@@ -352,7 +369,9 @@
             pointer-events: none;
         }
 
-        /* Слой плавных анимаций ходов, прыжков и растворения */
+        /* ======================================================
+           УЛУЧШЕННЫЙ СЛОЙ ПЛАВНЫХ АНИМАЦИЙ ХОДОВ И ВЗЯТИЙ
+           ====================================================== */
         #anim-layer {
             position: absolute;
             inset: 0;
@@ -367,24 +386,135 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            will-change: left, top, transform;
+            will-change: transform, opacity;
+            transform-origin: center center;
         }
-        @keyframes dissolvePiece {
-            0% { transform: scale(1); opacity: 1; filter: brightness(1.1); }
-            100% { transform: scale(0.35); opacity: 0; filter: brightness(1.6) blur(2px); }
+        .anim-piece-shadow {
+            position: absolute;
+            width: 78%;
+            height: 78%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.26) 55%, rgba(0, 0, 0, 0) 76%);
+            will-change: transform, opacity, filter;
+            z-index: 1;
         }
+        .anim-piece-body {
+            position: relative;
+            width: 80%;
+            height: 80%;
+            z-index: 3;
+            will-change: transform;
+        }
+        .anim-piece-body .piece {
+            width: 100%;
+            height: 100%;
+            transition: none;
+        }
+
+        /* Мягкое растворение сбитой шашки в момент пролёта над ней */
+        @keyframes dissolvePieceSmooth {
+            0% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+                filter: brightness(1);
+            }
+            24% {
+                transform: scale(1.12) rotate(-6deg);
+                opacity: 0.95;
+                filter: brightness(1.65) saturate(1.4);
+            }
+            100% {
+                transform: scale(0.22) rotate(18deg);
+                opacity: 0;
+                filter: brightness(2.1) blur(3px);
+            }
+        }
+
+        /* Тактильное приземление шашки */
+        @keyframes landingSettle {
+            0% { transform: scale(1.06, 0.94); }
+            45% { transform: scale(0.97, 1.03); }
+            100% { transform: scale(1, 1); }
+        }
+        .piece-landed {
+            animation: landingSettle 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Вспышка и двойная ударная волна при взятии */
+        @keyframes captureHitFlash {
+            0% { transform: scale(0.35); opacity: 0.92; }
+            40% { transform: scale(1.05); opacity: 0.65; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+        .capture-hit-flash {
+            position: absolute;
+            width: 92%;
+            height: 92%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.92) 0%, rgba(251, 146, 60, 0.55) 45%, rgba(244, 63, 94, 0) 75%);
+            animation: captureHitFlash 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         @keyframes captureRingWave {
-            0% { transform: scale(0.45); opacity: 0.95; }
-            100% { transform: scale(1.7); opacity: 0; }
+            0% { transform: scale(0.38); opacity: 0.95; border-width: 3.5px; }
+            100% { transform: scale(1.95); opacity: 0; border-width: 1px; }
         }
         .capture-ring-wave {
             position: absolute;
             width: 72%;
             height: 72%;
             border-radius: 50%;
-            border: 3px solid rgba(251, 146, 60, 0.95);
-            box-shadow: 0 0 14px rgba(249, 115, 22, 0.7);
-            animation: captureRingWave 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border: 3px solid rgba(251, 191, 36, 0.95);
+            box-shadow: 0 0 16px rgba(249, 115, 22, 0.72);
+            animation: captureRingWave 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .capture-ring-wave-secondary {
+            position: absolute;
+            width: 68%;
+            height: 68%;
+            border-radius: 50%;
+            border: 2px solid rgba(251, 113, 133, 0.85);
+            animation: captureRingWave 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
+            opacity: 0;
+        }
+
+        /* Искры разлёта при взятии */
+        @keyframes captureSparkFly {
+            0% {
+                transform: translate(-50%, -50%) translate(0px, 0px) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) translate(var(--sx), var(--sy)) scale(0.15);
+                opacity: 0;
+            }
+        }
+        .capture-spark {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px currentColor;
+            animation: captureSparkFly 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Золотая вспышка превращения в дамку */
+        @keyframes kingPromoHalo {
+            0% { transform: scale(0.4); opacity: 0; }
+            35% { transform: scale(1.25); opacity: 1; }
+            100% { transform: scale(2.15); opacity: 0; }
+        }
+        .king-promo-halo {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            border: 3px solid #fde047;
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.55) 0%, rgba(245, 158, 11, 0) 70%);
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.9);
+            animation: kingPromoHalo 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         /* Летящие стикеры */
@@ -400,8 +530,8 @@
             top: 48%;
             z-index: 40;
             pointer-events: none;
-            animation: floatSticker 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+            animation: floatSticker 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.68));
         }
 
         /* Премиальные кнопки действий */
@@ -547,7 +677,19 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Кнопка «Последняя партия» (показывается, если есть сохранённая партия) -->
+            <!-- Кнопка «Друзья» с индикатором уведомлений -->
+            <button id="btn-header-friends" onclick="scrollToFriendsOrOpenModal()" class="relative px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-950/75 hover:bg-stone-900 border border-amber-200/15 hover:border-amber-300/35 text-amber-100 transition text-xs font-semibold flex items-center gap-1.5" title="Друзья и вызовы">
+                <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span class="hidden sm:inline">Друзья</span>
+                <span id="header-friends-badge" class="hidden min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none shadow">0</span>
+            </button>
+
+            <!-- Кнопка «Последняя партия» -->
             <button id="btn-header-last-game" onclick="openLastGameReview()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-950/75 hover:bg-stone-900 border border-amber-200/15 hover:border-amber-300/35 text-amber-100 transition text-xs font-semibold items-center gap-1.5" title="Разбор последней партии">
                 <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="9"/>
@@ -591,17 +733,37 @@
         <div class="text-center mb-6">
             <h2 class="font-display text-4xl sm:text-5xl font-bold text-amber-50 tracking-wide">Сыграем партию?</h2>
             <p class="text-xs sm:text-sm text-amber-200/65 mt-1.5 max-w-lg mx-auto">
-                Выберите стиль доски, настройте правила боя и таймер, пригласите партнёра по короткому коду.
+                Выберите стиль доски, добавляйте друзей по личному коду, принимайте реванши прямо из меню.
             </p>
         </div>
 
-        <!-- Верхняя карточка: Имя и Стиль доски -->
+        <!-- ВХОДЯЩИЕ РЕВАНШИ, ПРИГЛАШЕНИЯ В ИГРУ И ЗАЯВКИ В ДРУЗЬЯ -->
+        <section id="lobby-invites-section" class="hidden mb-5 space-y-2.5">
+            <div id="lobby-invites-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Верхняя карточка: Имя, Личный код друга и Стиль доски -->
         <div class="club-card rounded-2xl p-4 sm:p-5 mb-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                <div class="flex-1 min-w-0">
-                    <label for="player-name" class="block text-[11px] font-bold uppercase tracking-wider text-amber-300/80 mb-2">ВАШЕ ИМЯ</label>
-                    <input id="player-name" type="text" maxlength="20" placeholder="Например: Саша или Василина"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950/80 border border-amber-200/15 text-sm text-amber-50 placeholder-amber-200/35 focus:outline-none focus:border-amber-400 transition">
+                <div class="flex-1 min-w-0 space-y-3">
+                    <div>
+                        <label for="player-name" class="block text-[11px] font-bold uppercase tracking-wider text-amber-300/80 mb-1.5">ВАШЕ ИМЯ</label>
+                        <input id="player-name" type="text" maxlength="20" placeholder="Например: Саша или Василина"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950/80 border border-amber-200/15 text-sm text-amber-50 placeholder-amber-200/35 focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-200/55">Ваш код дружбы:</span>
+                        <button type="button" id="btn-copy-my-id" onclick="copyMyFriendCode()"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-950/90 hover:bg-stone-900 border border-amber-400/35 hover:border-amber-300/65 text-amber-300 font-mono text-xs font-extrabold tracking-widest transition"
+                            title="Нажмите, чтобы скопировать ваш код дружбы">
+                            <span id="my-friend-code">------</span>
+                            <svg class="w-3.5 h-3.5 text-amber-200/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                        </button>
+                        <span class="text-[10.5px] text-amber-200/45">Отправьте другу, чтобы играть в один клик</span>
+                    </div>
                 </div>
 
                 <div class="shrink-0">
@@ -624,6 +786,34 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Карточка «ДРУЗЬЯ» -->
+        <div id="lobby-friends-card" class="club-card rounded-2xl p-4 sm:p-5 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <line x1="20" y1="8" x2="20" y2="14"/>
+                        <line x1="23" y1="11" x2="17" y2="11"/>
+                    </svg>
+                    <h3 class="font-display text-2xl font-bold text-amber-100 leading-none">Друзья</h3>
+                    <span id="friends-online-count" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-stone-950/85 border border-amber-200/15 text-amber-200/70">0 в сети</span>
+                </div>
+
+                <form onsubmit="addFriendByCode(event)" class="flex items-center gap-2 w-full sm:w-auto">
+                    <input id="add-friend-code-input" type="text" maxlength="10" placeholder="Код друга (напр. A7K-29P)"
+                        class="flex-1 sm:w-52 px-3 py-2 rounded-xl bg-stone-950/85 border border-amber-200/18 text-xs font-mono uppercase tracking-wider text-amber-100 placeholder-amber-200/30 focus:outline-none focus:border-amber-400 transition">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl btn-gold text-xs font-extrabold whitespace-nowrap">
+                        Добавить
+                    </button>
+                </form>
+            </div>
+
+            <div id="friends-list-container" class="space-y-2">
+                <div class="text-xs text-amber-200/50 py-2">Список друзей пока пуст. Добавьте друга по коду выше или прямо во время онлайн-партии.</div>
             </div>
         </div>
 
@@ -873,7 +1063,22 @@
                     </div>
                 </div>
 
-                <!-- Премиальные кнопки действий (сетка 2x2 в игре, 2 в разборе) -->
+                <!-- Входящий вызов на реванш (виден в сайдбаре, если вы ещё на экране партии) -->
+                <div id="incoming-rematch-sidebar-box" class="hidden p-2.5 rounded-xl invite-card-glow border">
+                    <p id="incoming-rematch-sidebar-text" class="text-[11px] text-amber-100 font-bold mb-2">Соперник зовёт на реванш!</p>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="acceptActiveSidebarRematch()" class="flex-1 py-1.5 rounded-lg btn-gold text-xs font-extrabold">Принять</button>
+                        <button type="button" onclick="declineActiveSidebarRematch()" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-100/80 text-xs font-semibold transition">Нет</button>
+                    </div>
+                </div>
+
+                <!-- Ожидание ответа на отправленный реванш -->
+                <div id="outgoing-rematch-sidebar-box" class="hidden p-2.5 rounded-xl bg-amber-500/12 border border-amber-400/30 flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-amber-200 font-semibold">Вызов на реванш отправлен...</span>
+                    <button type="button" onclick="cancelOutgoingRematch()" class="text-[10.5px] text-amber-300/80 hover:text-amber-100 underline shrink-0">Отмена</button>
+                </div>
+
+                <!-- Премиальные кнопки действий -->
                 <div id="sidebar-actions-grid" class="grid grid-cols-2 gap-1.5">
                     <button type="button" onclick="flipBoard()" class="action-pill" title="Перевернуть доску">
                         <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -948,7 +1153,7 @@
                     </div>
                 </div>
 
-                <!-- Панель навигации Chess.com: ровно 4 кнопки в живой игре, 5 кнопок (с Play/Pause) в разборе -->
+                <!-- Панель навигации Chess.com -->
                 <div id="nav-bar-grid" class="grid grid-cols-4 gap-1.5 shrink-0 pt-1">
                     <button type="button" id="nav-btn-start" onclick="navGoStart()" class="nav-btn" title="В начало (Home)">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -996,7 +1201,7 @@
                             <span class="text-[11px] font-bold text-amber-200">Мемные стикеры</span>
                             <button type="button" onclick="toggleStickerPopover(false)" class="text-amber-200/60 hover:text-amber-100 text-xs px-1">✕</button>
                         </div>
-                        <div id="sticker-grid" class="grid grid-cols-4 gap-1.5 max-h-[215px] overflow-y-auto club-scroll"></div>
+                        <div id="sticker-grid" class="grid grid-cols-4 gap-1.5 max-h-[225px] overflow-y-auto club-scroll"></div>
                     </div>
                 </div>
             </aside>
@@ -1005,11 +1210,22 @@
             <section class="game-main">
                 <!-- Верхняя карточка соперника -->
                 <div id="top-player-card" class="board-stage-width club-card rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 transition">
-                    <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
                         <span id="top-player-dot" class="w-3.5 h-3.5 rounded-full bg-stone-900 border border-stone-500 shrink-0"></span>
-                        <span id="top-player-name" class="text-xs sm:text-sm font-bold text-amber-50 truncate">Соперник</span>
+                        <span id="top-player-name" class="text-xs sm:text-sm font-bold text-amber-50 truncate min-w-[44px]">Соперник</span>
+                        <button type="button" id="btn-add-opponent-friend" onclick="addCurrentOpponentAsFriend()"
+                            class="hidden px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-[10.5px] font-bold transition items-center gap-1 shrink-0"
+                            title="Добавить соперника в друзья">
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="8.5" cy="7" r="4"/>
+                                <line x1="20" y1="8" x2="20" y2="14"/>
+                                <line x1="23" y1="11" x2="17" y2="11"/>
+                            </svg>
+                            <span id="btn-add-opponent-friend-label">В друзья</span>
+                        </button>
                         <span id="top-player-captured" class="text-[11px] text-amber-200/60 shrink-0">Сбито: 0</span>
-                        <span id="top-material-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">+1</span>
+                        <span id="top-material-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">+1</span>
                     </div>
                     <div id="top-timer-pill" class="hidden font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-stone-950/90 border border-amber-200/20 text-amber-100 tabular-nums shrink-0">00:00</div>
                 </div>
@@ -1032,11 +1248,22 @@
 
                 <!-- Нижняя карточка игрока -->
                 <div id="bottom-player-card" class="board-stage-width club-card rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 transition">
-                    <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
                         <span id="bottom-player-dot" class="w-3.5 h-3.5 rounded-full bg-amber-50 border border-stone-500 shrink-0"></span>
-                        <span id="bottom-player-name" class="text-xs sm:text-sm font-bold text-amber-50 truncate">Вы</span>
+                        <span id="bottom-player-name" class="text-xs sm:text-sm font-bold text-amber-50 truncate min-w-[44px]">Вы</span>
+                        <button type="button" id="btn-add-opponent-friend-bottom" onclick="addCurrentOpponentAsFriend()"
+                            class="hidden px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-[10.5px] font-bold transition items-center gap-1 shrink-0"
+                            title="Добавить соперника в друзья">
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="8.5" cy="7" r="4"/>
+                                <line x1="20" y1="8" x2="20" y2="14"/>
+                                <line x1="23" y1="11" x2="17" y2="11"/>
+                            </svg>
+                            <span id="btn-add-opponent-friend-bottom-label">В друзья</span>
+                        </button>
                         <span id="bottom-player-captured" class="text-[11px] text-amber-200/60 shrink-0">Сбито: 0</span>
-                        <span id="bottom-material-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">+1</span>
+                        <span id="bottom-material-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">+1</span>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button type="button" id="btn-end-chain" onclick="finishOptionalCaptureChain()" class="hidden px-3 py-1 rounded-lg btn-gold text-[11px] font-extrabold">
@@ -1058,18 +1285,41 @@
                 </svg>
             </div>
             <h3 id="gameover-title" class="font-display text-3xl font-bold text-amber-100">Победа!</h3>
-            <p id="gameover-reason" class="text-xs text-amber-200/75 mt-1 mb-5">Соперник остался без ходов</p>
+            <p id="gameover-reason" class="text-xs text-amber-200/75 mt-1 mb-4">Соперник остался без ходов</p>
+            <div id="gameover-incoming-rematch-hint" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-100">
+                Соперник уже бросил вызов на реванш!
+            </div>
             <div class="flex flex-col gap-2">
                 <button type="button" id="btn-rematch" onclick="requestRematch()" class="w-full py-3 rounded-xl btn-gold font-extrabold text-sm tracking-wide">
                     Сыграть реванш
                 </button>
-                <div id="rematch-status" class="hidden text-[11px] text-amber-200/80">Ожидаем подтверждения соперника...</div>
+                <div id="rematch-status" class="hidden text-[11px] text-amber-200/80">Вызов на реванш отправлен — у соперника он появится и в меню!</div>
+                <button type="button" id="btn-gameover-add-friend" onclick="addCurrentOpponentAsFriend()" class="hidden w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+                    + Добавить соперника в друзья
+                </button>
                 <button type="button" onclick="openReviewFromGameOver()" class="w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-bold transition">
                     Разобрать партию
                 </button>
                 <button type="button" onclick="closeGameOverModal()" class="w-full py-2 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-amber-100/80 text-xs font-semibold transition">
                     Посмотреть доску
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: ДРУЗЬЯ И ВЫЗОВЫ (ДЛЯ БЫСТРОГО ДОСТУПА ИЗ ИГРЫ) -->
+    <div id="friends-modal" class="hidden fixed inset-0 z-[85] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeFriendsModal()">
+        <div class="club-card rounded-2xl p-5 max-w-md w-full max-h-[84vh] flex flex-col border border-amber-300/35">
+            <div class="flex items-center justify-between pb-3 border-b border-amber-200/12">
+                <div>
+                    <h3 class="font-display text-2xl font-bold text-amber-100 leading-none">Друзья и вызовы</h3>
+                    <div class="text-[11px] text-amber-200/60 mt-1">Ваш код: <button type="button" onclick="copyMyFriendCode()" class="font-mono font-bold text-amber-300 hover:underline" id="modal-my-friend-code">------</button></div>
+                </div>
+                <button type="button" onclick="closeFriendsModal()" class="p-1 text-amber-200/60 hover:text-amber-100">✕</button>
+            </div>
+            <div id="friends-modal-body" class="overflow-y-auto club-scroll py-3 space-y-3 text-xs"></div>
+            <div class="pt-3 border-t border-amber-200/12">
+                <button type="button" onclick="closeFriendsModal()" class="w-full py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 font-bold text-xs transition">Закрыть</button>
             </div>
         </div>
     </div>
@@ -1106,7 +1356,6 @@
             </div>
         </div>
     </div>
-
     <script>
     (() => {
         'use strict';
@@ -1145,25 +1394,36 @@
                     osc.connect(gain); gain.connect(ctx.destination);
                     osc.start(now); osc.stop(now + 0.075);
                 } else if (type === 'capture') {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(260, now);
-                    osc.frequency.exponentialRampToValueAtTime(60, now + 0.11);
-                    gain.gain.setValueAtTime(0.24, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
-                    osc.connect(gain); gain.connect(ctx.destination);
-                    osc.start(now); osc.stop(now + 0.12);
+                    // Мягкий объёмный щелчок + глубокий деревянный стук взятия
+                    const osc1 = ctx.createOscillator();
+                    const gain1 = ctx.createGain();
+                    osc1.type = 'triangle';
+                    osc1.frequency.setValueAtTime(320, now);
+                    osc1.frequency.exponentialRampToValueAtTime(64, now + 0.12);
+                    gain1.gain.setValueAtTime(0.26, now);
+                    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                    osc1.connect(gain1); gain1.connect(ctx.destination);
+                    osc1.start(now); osc1.stop(now + 0.135);
+
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(540, now + 0.02);
+                    osc2.frequency.exponentialRampToValueAtTime(180, now + 0.09);
+                    gain2.gain.setValueAtTime(0.11, now + 0.02);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+                    osc2.connect(gain2); gain2.connect(ctx.destination);
+                    osc2.start(now + 0.02); osc2.stop(now + 0.1);
                 } else if (type === 'king') {
-                    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
                         osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-                        gain.gain.setValueAtTime(0.14, now + idx * 0.06);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+                        gain.gain.setValueAtTime(0.13, now + idx * 0.055);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.24);
                         osc.connect(gain); gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.24);
+                        osc.start(now + idx * 0.055); osc.stop(now + idx * 0.055 + 0.25);
                     });
                 } else if (type === 'win') {
                     [392, 523.25, 659.25, 783.99].forEach((freq, idx) => {
@@ -1175,6 +1435,17 @@
                         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
                         osc.connect(gain); gain.connect(ctx.destination);
                         osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.36);
+                    });
+                } else if (type === 'notify') {
+                    [587.33, 880].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.23);
                     });
                 } else if (type === 'tick') {
                     const osc = ctx.createOscillator();
@@ -1200,6 +1471,10 @@
         // ============================================================
         // 2. УВЕДОМЛЕНИЯ, МОДАЛКИ И БУФЕР ОБМЕНА
         // ============================================================
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
         function showToast(text, kind = 'info') {
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
@@ -1213,10 +1488,13 @@
                 el.style.opacity = '0';
                 el.style.transform = 'translateY(-6px)';
                 setTimeout(() => el.remove(), 280);
-            }, 2600);
+            }, 2800);
         }
 
         function copyTextFallback(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
@@ -1250,68 +1528,162 @@
 
         // ============================================================
         // 3. 12 АВТОРСКИХ МЕМНЫХ SVG-СТИКЕРОВ
+        //    («ЛЮБЛЮ ❤️» нетронут, остальные 11 перерисованы с нуля)
         // ============================================================
+        let stickerRenderSeq = 0;
+
         const MEME_STICKERS = [
             {
                 id: 'genius',
                 label: 'ГЕНИЙ 200 IQ',
-                bg: '#1e1b4b',
                 textColor: '#1e1b4b',
-                fontSize: 11.5,
-                icon: `
-                    <circle cx="22" cy="22" r="2.2" fill="#fde047"/>
-                    <circle cx="98" cy="20" r="2.5" fill="#fde047"/>
-                    <circle cx="26" cy="68" r="1.8" fill="#a5b4fc"/>
-                    <circle cx="96" cy="66" r="2" fill="#fde047"/>
-                    <path d="M95 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#facc15"/>
-                    <path d="M22 36l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#fde047"/>
-                    <circle cx="60" cy="49" r="26" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
-                    <rect x="36" y="39" width="21" height="12" rx="3.5" fill="#0f172a"/>
-                    <rect x="63" y="39" width="21" height="12" rx="3.5" fill="#0f172a"/>
-                    <line x1="57" y1="44" x2="63" y2="44" stroke="#0f172a" stroke-width="3.5"/>
-                    <line x1="39" y1="42" x2="45" y2="42" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-                    <line x1="66" y1="42" x2="72" y2="42" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M49 61q11 8 22-2" stroke="#1e1b4b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-                `
+                fontSize: 11.2,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="42%" r="65%">
+                            <stop offset="0%" stop-color="#4338ca"/>
+                            <stop offset="55%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#0b0920"/>
+                        </radialGradient>
+                        <radialGradient id="${p}face" cx="38%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="52%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </radialGradient>
+                        <linearGradient id="${p}glass" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1e293b"/>
+                            <stop offset="48%" stop-color="#020617"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                        <radialGradient id="${p}aura" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <circle cx="60" cy="48" r="40" fill="url(#${p}aura)"/>
+                        <circle cx="60" cy="48" r="35" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="3 4" opacity="0.55"/>
+                        <path d="M22 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>
+                        <path d="M97 22l2.2 5.2 5.2 2.2-5.2 2.2-2.2 5.2-2.2-5.2-5.2-2.2 5.2-2.2z" fill="#38bdf8"/>
+                        <circle cx="24" cy="68" r="2" fill="#c7d2fe"/>
+                        <circle cx="96" cy="66" r="2.2" fill="#fde047"/>
+                        <text x="16" y="47" fill="#7dd3fc" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" opacity="0.85">IQ</text>
+                        <text x="89" y="54" fill="#fde047" font-family="Inter, sans-serif" font-size="9" font-weight="900" opacity="0.9">++</text>
+                        <ellipse cx="60" cy="76" rx="22" ry="4" fill="#020617" opacity="0.4"/>
+                        <circle cx="60" cy="50" r="26" fill="url(#${p}face)" stroke="#92400e" stroke-width="2.2"/>
+                        <ellipse cx="50" cy="34" rx="11" ry="5.5" fill="#ffffff" opacity="0.34" transform="rotate(-18 50 34)"/>
+                        <ellipse cx="42" cy="57" rx="4.5" ry="2.4" fill="#f97316" opacity="0.35"/>
+                        <ellipse cx="78" cy="57" rx="4.5" ry="2.4" fill="#f97316" opacity="0.35"/>
+                        <path d="M34 40h24c1 0 1.5.7 1.5 1.7v4.3c0 5-4.3 8.5-10.5 8.5h-4.5C38.3 54.5 34 50.8 34 45.8v-4.1c0-1 .7-1.7 1.7-1.7z" fill="url(#${p}glass)" stroke="#38bdf8" stroke-width="1.4"/>
+                        <path d="M62 40h24c1 0 1.7.7 1.7 1.7v4.1c0 5-4.3 8.7-10.5 8.7h-4.5C66.3 54.5 62 51 62 46v-4.3c0-1 .5-1.7 1.5-1.7z" fill="url(#${p}glass)" stroke="#38bdf8" stroke-width="1.4"/>
+                        <path d="M58 43.5h4" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M39 49l6-6.5M45 50l5-5.5M67 49l6-6.5M73 50l5-5.5" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+                        <path d="M48 61.5c5.5 6.5 16.5 6 23-2.5" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M69 58.2c2-.4 3.4.3 3.7 1.7" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/>
+                    `
+                })
             },
             {
                 id: 'fiasco',
                 label: 'ЭТО ФИАСКО',
-                bg: '#fde047',
                 textColor: '#92400e',
-                fontSize: 12,
-                icon: `
-                    <polygon points="33,38 38,14 52,29" fill="#d97706" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="87,38 82,14 68,29" fill="#d97706" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="37,34 40,20 48,30" fill="#fed7aa"/>
-                    <polygon points="83,34 80,20 72,30" fill="#fed7aa"/>
-                    <ellipse cx="60" cy="52" rx="28" ry="25" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
-                    <ellipse cx="60" cy="60" rx="20" ry="15" fill="#fef3c7"/>
-                    <path d="M41 37q6-5 12-1" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                    <path d="M67 36q6-4 12 1" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                    <circle cx="48" cy="46" r="5.5" fill="#ffffff" stroke="#78350f" stroke-width="1.5"/>
-                    <circle cx="72" cy="46" r="5.5" fill="#ffffff" stroke="#78350f" stroke-width="1.5"/>
-                    <circle cx="49.5" cy="46" r="2.8" fill="#1c1917"/>
-                    <circle cx="70.5" cy="46" r="2.8" fill="#1c1917"/>
-                    <ellipse cx="60" cy="56" rx="5" ry="3.5" fill="#1c1917"/>
-                    <path d="M53 64q7 4 14 0" stroke="#78350f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                `
+                fontSize: 11.8,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="48%" r="65%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="65%" stop-color="#fbbf24"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </radialGradient>
+                        <radialGradient id="${p}fur" cx="42%" cy="32%" r="72%">
+                            <stop offset="0%" stop-color="#fbbf24"/>
+                            <stop offset="55%" stop-color="#e08924"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </radialGradient>
+                        <radialGradient id="${p}cream" cx="50%" cy="40%" r="65%">
+                            <stop offset="0%" stop-color="#fffbeb"/>
+                            <stop offset="100%" stop-color="#fde68a"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <g stroke="#ffffff" stroke-width="2" opacity="0.28" stroke-linecap="round">
+                            <line x1="14" y1="16" x2="29" y2="27"/><line x1="106" y1="16" x2="91" y2="27"/>
+                            <line x1="12" y1="48" x2="24" y2="49"/><line x1="108" y1="48" x2="96" y2="49"/>
+                            <line x1="16" y1="74" x2="28" y2="66"/><line x1="104" y1="74" x2="92" y2="66"/>
+                        </g>
+                        <path d="M31 41L35 14c.4-2.2 3-3 4.6-1.4L54 28z" fill="url(#${p}fur)" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M89 41L85 14c-.4-2.2-3-3-4.6-1.4L66 28z" fill="url(#${p}fur)" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M36 36l3-15 10 10z" fill="#fed7aa"/>
+                        <path d="M84 36l-3-15-10 10z" fill="#fed7aa"/>
+                        <ellipse cx="60" cy="53" rx="30" ry="26" fill="url(#${p}fur)" stroke="#78350f" stroke-width="2.2"/>
+                        <path d="M33 56c3-11 13-15 27-15s24 4 27 15c0 13-12 22-27 22s-27-9-27-22z" fill="url(#${p}cream)"/>
+                        <ellipse cx="47" cy="40" rx="4.2" ry="2.6" fill="#fef3c7" transform="rotate(-14 47 40)"/>
+                        <ellipse cx="73" cy="40" rx="4.2" ry="2.6" fill="#fef3c7" transform="rotate(14 73 40)"/>
+                        <path d="M39 38q7-5.5 13-1" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M81 38q-7-5.5-13-1" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="46.5" cy="49" r="6.4" fill="#ffffff" stroke="#78350f" stroke-width="1.8"/>
+                        <circle cx="73.5" cy="49" r="6.4" fill="#ffffff" stroke="#78350f" stroke-width="1.8"/>
+                        <circle cx="48.2" cy="49.5" r="3.4" fill="#1c1917"/>
+                        <circle cx="71.8" cy="49.5" r="3.4" fill="#1c1917"/>
+                        <circle cx="46.8" cy="47.8" r="1.4" fill="#ffffff"/>
+                        <circle cx="70.4" cy="47.8" r="1.4" fill="#ffffff"/>
+                        <ellipse cx="38" cy="57" rx="4.5" ry="2.3" fill="#fb7185" opacity="0.45"/>
+                        <ellipse cx="82" cy="57" rx="4.5" ry="2.3" fill="#fb7185" opacity="0.45"/>
+                        <ellipse cx="60" cy="57.5" rx="6.2" ry="4.4" fill="#1c1917"/>
+                        <ellipse cx="58.5" cy="56" rx="2.1" ry="1.1" fill="#78716c"/>
+                        <path d="M52 66.5q4-2.5 8 0q4-2.5 8 0" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M95 27c2 4.5 5 8.2 5 11a5 5 0 1 1-10 0c0-2.8 3-6.5 5-11z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6"/>
+                        <circle cx="93.5" cy="36.5" r="1.4" fill="#e0f2fe"/>
+                    `
+                })
             },
             {
                 id: 'fire',
                 label: 'ОГОНЬ!',
-                bg: '#ea580c',
-                textColor: '#c2410c',
-                fontSize: 13.5,
-                icon: `
-                    <path d="M60 10c14 14 30 22 30 44a30 30 0 1 1-60 0c0-13 6-24 14-31 0 8 4 12 8 12 0-10 3-17 8-25z" fill="#f97316"/>
-                    <path d="M60 22c10 10 21 17 21 32a21 21 0 1 1-42 0c0-9 5-17 11-22 0 5 3 8 5 8 0-6 2-12 5-18z" fill="#fde047"/>
-                    <circle cx="60" cy="54" r="21" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
-                    <rect x="40" y="45" width="18" height="10" rx="3" fill="#0f172a"/>
-                    <rect x="62" y="45" width="18" height="10" rx="3" fill="#0f172a"/>
-                    <line x1="58" y1="49" x2="62" y2="49" stroke="#0f172a" stroke-width="3"/>
-                    <path d="M50 63q10 7 20-1" stroke="#431407" stroke-width="3" fill="none" stroke-linecap="round"/>
-                `
+                textColor: '#b91c1c',
+                fontSize: 13.2,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="62%" r="68%">
+                            <stop offset="0%" stop-color="#dc2626"/>
+                            <stop offset="60%" stop-color="#7c1d12"/>
+                            <stop offset="100%" stop-color="#2b0806"/>
+                        </radialGradient>
+                        <linearGradient id="${p}fl1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fde047"/>
+                            <stop offset="45%" stop-color="#f97316"/>
+                            <stop offset="100%" stop-color="#dc2626"/>
+                        </linearGradient>
+                        <linearGradient id="${p}fl2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="60%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#fb923c"/>
+                        </linearGradient>
+                        <radialGradient id="${p}core" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="58%" stop-color="#fb923c"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <circle cx="24" cy="24" r="2.2" fill="#fde047" opacity="0.9"/>
+                        <circle cx="96" cy="22" r="2.6" fill="#fb923c" opacity="0.9"/>
+                        <circle cx="19" cy="48" r="1.8" fill="#fdba74"/>
+                        <circle cx="101" cy="50" r="2" fill="#fde047"/>
+                        <path d="M60 9c12 13 21 19 23 30 3-4 6-8 6-14 7 9 11 20 10 31-1 17-16 26-39 26S22 73 21 56c-1-12 4-23 12-31 0 7 3 11 7 13 2-12 9-20 20-29z" fill="url(#${p}fl1)" stroke="#7c2d12" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M60 22c9 10 17 17 19 29 1 13-8 24-19 24s-20-11-19-24c2-11 8-19 19-29z" fill="url(#${p}fl2)"/>
+                        <circle cx="60" cy="56" r="20.5" fill="url(#${p}core)" stroke="#9a3412" stroke-width="2"/>
+                        <path d="M39 47.5h19l-2 10.5c-.4 1.8-2 3-4 3h-8c-2.8 0-5-2.2-5-5z" fill="#09090b" stroke="#fde047" stroke-width="1.2"/>
+                        <path d="M62 47.5h19v8.5c0 2.8-2.2 5-5 5h-8c-2 0-3.6-1.2-4-3z" fill="#09090b" stroke="#fde047" stroke-width="1.2"/>
+                        <line x1="58" y1="50.5" x2="62" y2="50.5" stroke="#fde047" stroke-width="2.2"/>
+                        <path d="M43 56l6-6.5M66 56l6-6.5" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M49 65.5c4.5 5 17.5 5 22 0" fill="#7f1d1d" stroke="#431407" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M53 66.2h14" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                    `
+                })
             },
             {
                 id: 'love',
@@ -1319,6 +1691,7 @@
                 bg: '#fbcfe8',
                 textColor: '#be123c',
                 fontSize: 12.5,
+                preserveOriginal: true,
                 icon: `
                     <polygon points="36,38 38,16 53,29" fill="#ffffff" stroke="#9d174d" stroke-width="2" stroke-linejoin="round"/>
                     <polygon points="84,38 82,16 67,29" fill="#ffffff" stroke="#9d174d" stroke-width="2" stroke-linejoin="round"/>
@@ -1338,164 +1711,393 @@
             {
                 id: 'queen',
                 label: 'ДАМКА!',
-                bg: '#4c1d95',
                 textColor: '#5b21b6',
-                fontSize: 13.5,
-                icon: `
-                    <path d="M24 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fde047"/>
-                    <path d="M96 24l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#fde047"/>
-                    <path d="M24 67L18 31l22 16 20-26 20 26 22-16-6 36z" fill="#facc15" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
-                    <rect x="24" y="67" width="72" height="10" rx="4" fill="#eab308" stroke="#92400e" stroke-width="2"/>
-                    <circle cx="60" cy="53" r="6" fill="#e11d48" stroke="#fef08a" stroke-width="1.5"/>
-                    <circle cx="38" cy="57" r="4.5" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
-                    <circle cx="82" cy="57" r="4.5" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
-                    <circle cx="60" cy="21" r="4" fill="#fef08a"/>
-                    <circle cx="18" cy="31" r="3.5" fill="#fef08a"/>
-                    <circle cx="102" cy="31" r="3.5" fill="#fef08a"/>
-                `
+                fontSize: 13.2,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="46%" r="65%">
+                            <stop offset="0%" stop-color="#7c3aed"/>
+                            <stop offset="60%" stop-color="#3b0764"/>
+                            <stop offset="100%" stop-color="#1e0536"/>
+                        </radialGradient>
+                        <linearGradient id="${p}gold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="35%" stop-color="#facc15"/>
+                            <stop offset="72%" stop-color="#d97706"/>
+                            <stop offset="100%" stop-color="#92400e"/>
+                        </linearGradient>
+                        <radialGradient id="${p}ruby" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fda4af"/>
+                            <stop offset="45%" stop-color="#e11d48"/>
+                            <stop offset="100%" stop-color="#881337"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <g stroke="#fde047" stroke-width="1.4" opacity="0.22">
+                            <line x1="60" y1="48" x2="16" y2="14"/><line x1="60" y1="48" x2="104" y2="14"/>
+                            <line x1="60" y1="48" x2="60" y2="9"/><line x1="60" y1="48" x2="12" y2="54"/>
+                            <line x1="60" y1="48" x2="108" y2="54"/>
+                        </g>
+                        <path d="M23 19l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>
+                        <path d="M97 22l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#fde047"/>
+                        <ellipse cx="60" cy="79" rx="34" ry="4" fill="#090214" opacity="0.45"/>
+                        <path d="M28 66c0-20 14-31 32-31s32 11 32 31z" fill="#9f1239" stroke="#4c0519" stroke-width="1.8"/>
+                        <path d="M24 67L17 31l21 16 22-27 22 27 21-16-7 36z" fill="url(#${p}gold)" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M25 65L20 36l17 13 23-24" fill="none" stroke="#fef9c3" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                        <rect x="23" y="66" width="74" height="11" rx="5.5" fill="url(#${p}gold)" stroke="#78350f" stroke-width="2.1"/>
+                        <line x1="28" y1="70" x2="92" y2="70" stroke="#fef9c3" stroke-width="1.5" opacity="0.65" stroke-linecap="round"/>
+                        <polygon points="60,44 67,53 60,62 53,53" fill="url(#${p}ruby)" stroke="#fef08a" stroke-width="1.6"/>
+                        <circle cx="58.5" cy="50.5" r="1.5" fill="#ffffff"/>
+                        <circle cx="38" cy="56" r="4.8" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
+                        <circle cx="82" cy="56" r="4.8" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
+                        <circle cx="60" cy="18.5" r="4.6" fill="#fef9c3" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="17" cy="29.5" r="4" fill="#fef9c3" stroke="#b45309" stroke-width="1.5"/>
+                        <circle cx="103" cy="29.5" r="4" fill="#fef9c3" stroke="#b45309" stroke-width="1.5"/>
+                    `
+                })
             },
             {
                 id: 'think',
                 label: 'ДУМАЮ...',
-                bg: '#6d28d9',
                 textColor: '#5b21b6',
-                fontSize: 12.5,
-                icon: `
-                    <text x="19" y="34" fill="#fde047" font-family="Inter, sans-serif" font-size="18" font-weight="900">?</text>
-                    <text x="90" y="30" fill="#c4b5fd" font-family="Inter, sans-serif" font-size="15" font-weight="900">?</text>
-                    <circle cx="60" cy="48" r="25" fill="#facc15" stroke="#a16207" stroke-width="2"/>
-                    <path d="M44 38q6-4 11 0" stroke="#422006" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                    <path d="M66 35q6-4 11 1" stroke="#422006" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                    <circle cx="50" cy="46" r="3.2" fill="#1c1917"/>
-                    <circle cx="71" cy="44" r="3.2" fill="#1c1917"/>
-                    <path d="M51 59q9-2 17 1" stroke="#422006" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-                    <path d="M40 76l12-12 7 2-5 11h-14z" fill="#eab308" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
-                `
+                fontSize: 12.2,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="45%" r="68%">
+                            <stop offset="0%" stop-color="#8b5cf6"/>
+                            <stop offset="62%" stop-color="#4c1d95"/>
+                            <stop offset="100%" stop-color="#1e103d"/>
+                        </radialGradient>
+                        <radialGradient id="${p}face" cx="38%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="55%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#ca8a04"/>
+                        </radialGradient>
+                        <linearGradient id="${p}hand" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fde047"/>
+                            <stop offset="100%" stop-color="#ca8a04"/>
+                        </linearGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <text x="15" y="34" fill="#fde047" font-family="Inter, sans-serif" font-size="21" font-weight="900" transform="rotate(-14 20 28)">?</text>
+                        <text x="90" y="31" fill="#ddd6fe" font-family="Inter, sans-serif" font-size="16" font-weight="900" transform="rotate(16 95 25)">?</text>
+                        <circle cx="24" cy="54" r="2.2" fill="#c4b5fd" opacity="0.7"/>
+                        <circle cx="96" cy="54" r="2.5" fill="#fde047" opacity="0.7"/>
+                        <circle cx="60" cy="48" r="25.5" fill="url(#${p}face)" stroke="#92400e" stroke-width="2.2"/>
+                        <ellipse cx="49" cy="33" rx="10" ry="5" fill="#ffffff" opacity="0.33" transform="rotate(-18 49 33)"/>
+                        <path d="M43 38q6-3 12 1.5" fill="none" stroke="#451a03" stroke-width="2.7" stroke-linecap="round"/>
+                        <path d="M65 34.5q6.5-5 13 0" fill="none" stroke="#451a03" stroke-width="2.7" stroke-linecap="round"/>
+                        <ellipse cx="50" cy="46.5" rx="4.2" ry="4.6" fill="#ffffff" stroke="#451a03" stroke-width="1.3"/>
+                        <ellipse cx="71" cy="44.5" rx="4.4" ry="4.8" fill="#ffffff" stroke="#451a03" stroke-width="1.3"/>
+                        <circle cx="51.5" cy="45.2" r="2.3" fill="#1c1917"/>
+                        <circle cx="72.5" cy="43.2" r="2.3" fill="#1c1917"/>
+                        <circle cx="50.6" cy="44" r="0.9" fill="#ffffff"/>
+                        <circle cx="71.6" cy="42" r="0.9" fill="#ffffff"/>
+                        <path d="M52 59.5c5-2.5 11.5-2 16 1" fill="none" stroke="#451a03" stroke-width="2.7" stroke-linecap="round"/>
+                        <path d="M36 77c1-7 7-13 13-15l7.5-2.2c2.2-.5 3.8 1.5 2.7 3.6l-3.4 6.1 8.2.5c2 .2 2.8 2.8 1.2 4.2-3 2.5-8 4.8-14.5 4.8H38c-1.4 0-2.2-.8-2-2z" fill="url(#${p}hand)" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M47 71l7-.5" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/>
+                    `
+                })
             },
             {
                 id: 'crying_cat',
                 label: 'БОЛЬНО НО ОК',
-                bg: '#bae6fd',
                 textColor: '#0369a1',
-                fontSize: 10.5,
-                icon: `
-                    <polygon points="31,37 34,16 49,28" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="79,37 76,16 61,28" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
-                    <ellipse cx="55" cy="49" rx="24" ry="22" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
-                    <circle cx="45" cy="47" r="7" fill="#0f172a"/>
-                    <circle cx="65" cy="47" r="7" fill="#0f172a"/>
-                    <circle cx="43" cy="44" r="2.8" fill="#ffffff"/>
-                    <circle cx="63" cy="44" r="2.8" fill="#ffffff"/>
-                    <circle cx="47" cy="50" r="1.4" fill="#38bdf8"/>
-                    <circle cx="67" cy="50" r="1.4" fill="#38bdf8"/>
-                    <path d="M40 56c0 5-3 8-3 8s-3-3-3-8a3 3 0 1 1 6 0z" fill="#38bdf8"/>
-                    <path d="M73 56c0 5-3 8-3 8s-3-3-3-8a3 3 0 1 1 6 0z" fill="#38bdf8"/>
-                    <path d="M50 61q5-4 10 0" stroke="#475569" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                    <path d="M84 62v-12a4 4 0 0 1 8 0v8h7a4 4 0 0 1 4 4v9a5 5 0 0 1-5 5H86a4 4 0 0 1-4-4v-10z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
-                `
+                fontSize: 10.2,
+                build: (p) => ({
+                    defs: `
+                        <linearGradient id="${p}bg" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#e0f2fe"/>
+                            <stop offset="100%" stop-color="#7dd3fc"/>
+                        </linearGradient>
+                        <radialGradient id="${p}cat" cx="44%" cy="36%" r="68%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="72%" stop-color="#f1f5f9"/>
+                            <stop offset="100%" stop-color="#cbd5e1"/>
+                        </radialGradient>
+                        <radialGradient id="${p}eye" cx="35%" cy="35%" r="70%">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="55%" stop-color="#0f172a"/>
+                            <stop offset="100%" stop-color="#020617"/>
+                        </radialGradient>
+                        <linearGradient id="${p}thumb" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="100%" stop-color="#eab308"/>
+                        </linearGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <path d="M27 39l4-22c.4-2 2.9-2.7 4.4-1.3L49 29z" fill="url(#${p}cat)" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M81 39l-4-22c-.4-2-2.9-2.7-4.4-1.3L59 29z" fill="url(#${p}cat)" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M32 34l2.5-12 9.5 8.5z" fill="#fbcfe8"/>
+                        <path d="M76 34l-2.5-12-9.5 8.5z" fill="#fbcfe8"/>
+                        <ellipse cx="54" cy="51" rx="26" ry="23" fill="url(#${p}cat)" stroke="#475569" stroke-width="2.1"/>
+                        <path d="M33 49c0 8 4 12 4 12s4-4 4-12z" fill="#38bdf8" opacity="0.65"/>
+                        <path d="M67 49c0 8 4 12 4 12s4-4 4-12z" fill="#38bdf8" opacity="0.65"/>
+                        <circle cx="43.5" cy="48" r="8.2" fill="url(#${p}eye)" stroke="#38bdf8" stroke-width="1.6"/>
+                        <circle cx="64.5" cy="48" r="8.2" fill="url(#${p}eye)" stroke="#38bdf8" stroke-width="1.6"/>
+                        <circle cx="40.8" cy="44.8" r="3.1" fill="#ffffff"/>
+                        <circle cx="61.8" cy="44.8" r="3.1" fill="#ffffff"/>
+                        <circle cx="46.4" cy="50.8" r="1.6" fill="#7dd3fc"/>
+                        <circle cx="67.4" cy="50.8" r="1.6" fill="#7dd3fc"/>
+                        <path d="M38 54.5c2 2.2 8.5 2.2 11 0" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M59 54.5c2 2.2 8.5 2.2 11 0" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M37 59c0 4.8-3 8.2-3 8.2s-3-3.4-3-8.2a3 3 0 1 1 6 0z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2"/>
+                        <path d="M76 59c0 4.8-3 8.2-3 8.2s-3-3.4-3-8.2a3 3 0 1 1 6 0z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2"/>
+                        <polygon points="52,55 56,55 54,57.8" fill="#fb7185"/>
+                        <path d="M48 63q3-3.2 6-.8q3-2.4 6 .8" fill="none" stroke="#475569" stroke-width="2.1" stroke-linecap="round"/>
+                        <path d="M84 63v-14a4.2 4.2 0 0 1 8.4 0v8.5h7.2a4.4 4.4 0 0 1 4.4 4.4v9.6a5.5 5.5 0 0 1-5.5 5.5H87a4.5 4.5 0 0 1-4.5-4.5v-9.5z" fill="url(#${p}thumb)" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+                        <line x1="94" y1="63.5" x2="102" y2="63.5" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/>
+                        <line x1="94" y1="69" x2="102" y2="69" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/>
+                    `
+                })
             },
             {
                 id: 'shock',
                 label: 'ЧТООО?!',
-                bg: '#dc2626',
                 textColor: '#b91c1c',
-                fontSize: 13,
-                icon: `
-                    <polygon points="60,8 69,24 88,16 83,35 104,40 87,52 100,70 80,68 74,84 60,72 46,84 40,68 20,70 33,52 16,40 37,35 32,16 51,24" fill="#f59e0b"/>
-                    <circle cx="60" cy="49" r="24" fill="#fde047" stroke="#92400e" stroke-width="2.2"/>
-                    <circle cx="50" cy="43" r="6.5" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
-                    <circle cx="70" cy="43" r="6.5" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
-                    <circle cx="50" cy="43" r="2.2" fill="#1c1917"/>
-                    <circle cx="70" cy="43" r="2.2" fill="#1c1917"/>
-                    <ellipse cx="60" cy="60" rx="8" ry="10" fill="#7f1d1d" stroke="#1c1917" stroke-width="2"/>
-                `
+                fontSize: 12.8,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="48%" r="65%">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="65%" stop-color="#991b1b"/>
+                            <stop offset="100%" stop-color="#450a0a"/>
+                        </radialGradient>
+                        <radialGradient id="${p}face" cx="42%" cy="32%" r="70%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="58%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <polygon points="60,8 68,23 86,14 82,32 104,35 88,49 102,68 81,66 76,82 60,71 44,82 39,66 18,68 32,49 16,35 38,32 34,14 52,23" fill="#f59e0b" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>
+                        <circle cx="60" cy="49" r="24.5" fill="url(#${p}face)" stroke="#7c2d12" stroke-width="2.3"/>
+                        <path d="M40 33q7-6 14-2" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M80 33q-7-6-14-2" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+                        <circle cx="49" cy="43.5" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="2.1"/>
+                        <circle cx="71" cy="43.5" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="2.1"/>
+                        <circle cx="49" cy="43.5" r="2.3" fill="#09090b"/>
+                        <circle cx="71" cy="43.5" r="2.3" fill="#09090b"/>
+                        <circle cx="46.5" cy="41" r="1.5" fill="#ffffff"/>
+                        <circle cx="68.5" cy="41" r="1.5" fill="#ffffff"/>
+                        <ellipse cx="60" cy="61.5" rx="8.8" ry="10.8" fill="#450a0a" stroke="#1c1917" stroke-width="2.2"/>
+                        <path d="M54 54.5h12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                        <ellipse cx="60" cy="67.5" rx="5.5" ry="3.8" fill="#fb7185"/>
+                        <path d="M25 22c2 4 4.5 7 4.5 9.5a4.5 4.5 0 1 1-9 0c0-2.5 2.5-5.5 4.5-9.5z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4"/>
+                        <path d="M97 22l-4 10" stroke="#fef08a" stroke-width="3.2" stroke-linecap="round"/>
+                        <circle cx="91.5" cy="36.5" r="2" fill="#fef08a"/>
+                    `
+                })
             },
             {
                 id: 'stonks',
                 label: 'СТОНКС',
-                bg: '#0f3d4c',
                 textColor: '#047857',
-                fontSize: 13,
-                icon: `
-                    <polyline points="14,74 36,56 50,64 76,34 98,20" fill="none" stroke="#4ade80" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <polygon points="103,16 88,17 98,29" fill="#4ade80"/>
-                    <ellipse cx="44" cy="42" rx="16" ry="19" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-                    <circle cx="39" cy="39" r="2.2" fill="#0f172a"/>
-                    <circle cx="49" cy="39" r="2.2" fill="#0f172a"/>
-                    <path d="M37 49q7 5 14 0" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                    <path d="M24 78c2-12 10-18 20-18s18 6 20 18z" fill="#1e293b"/>
-                    <polygon points="44,60 40,76 48,76" fill="#ef4444"/>
-                `
+                fontSize: 12.8,
+                build: (p) => ({
+                    defs: `
+                        <linearGradient id="${p}bg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0f2937"/>
+                            <stop offset="100%" stop-color="#061922"/>
+                        </linearGradient>
+                        <linearGradient id="${p}area" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+                        </linearGradient>
+                        <radialGradient id="${p}head" cx="38%" cy="32%" r="72%">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="65%" stop-color="#cbd5e1"/>
+                            <stop offset="100%" stop-color="#94a3b8"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <g stroke="#38bdf8" stroke-width="0.7" opacity="0.18">
+                            <line x1="7" y1="26" x2="113" y2="26"/><line x1="7" y1="45" x2="113" y2="45"/><line x1="7" y1="64" x2="113" y2="64"/>
+                            <line x1="30" y1="7" x2="30" y2="84"/><line x1="60" y1="7" x2="60" y2="84"/><line x1="90" y1="7" x2="90" y2="84"/>
+                        </g>
+                        <polygon points="14,82 14,72 36,56 50,63 75,35 100,20 100,82" fill="url(#${p}area)"/>
+                        <polyline points="14,72 36,56 50,63 75,35 99,20" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polygon points="105,16 89,16.5 99.5,29.5" fill="#4ade80"/>
+                        <path d="M18 82c2-14 11-22 25-22s23 8 25 22z" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+                        <polygon points="36,60 43,72 50,60" fill="#f8fafc"/>
+                        <polygon points="43,61 39.5,79 46.5,79" fill="#ef4444"/>
+                        <ellipse cx="43" cy="40" rx="15.5" ry="19.5" fill="url(#${p}head)" stroke="#475569" stroke-width="1.8"/>
+                        <path d="M35 35.5q4-1.5 7 0" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M45 35.5q4-1.5 7 0" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="38.5" cy="39.5" r="2.1" fill="#0f172a"/>
+                        <circle cx="48.5" cy="39.5" r="2.1" fill="#0f172a"/>
+                        <path d="M43.5 40v5.5l-2 1" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M37 50.5q6.5 4.2 13 0" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                    `
+                })
             },
             {
                 id: 'clown',
                 label: 'НУ Я КЛОУН',
-                bg: '#fef2f2',
                 textColor: '#dc2626',
-                fontSize: 11.5,
-                icon: `
-                    <circle cx="31" cy="39" r="10" fill="#ef4444"/>
-                    <circle cx="29" cy="52" r="9" fill="#f97316"/>
-                    <circle cx="89" cy="39" r="10" fill="#3b82f6"/>
-                    <circle cx="91" cy="52" r="9" fill="#22c55e"/>
-                    <circle cx="60" cy="49" r="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-                    <path d="M43 38q5-6 10 0" stroke="#2563eb" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                    <path d="M67 38q5-6 10 0" stroke="#2563eb" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                    <circle cx="48" cy="44" r="3" fill="#0f172a"/>
-                    <circle cx="72" cy="44" r="3" fill="#0f172a"/>
-                    <circle cx="60" cy="52" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
-                    <path d="M47 61q13 10 26 0" stroke="#dc2626" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-                `
+                fontSize: 11.4,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="48%" r="65%">
+                            <stop offset="0%" stop-color="#fff1f2"/>
+                            <stop offset="100%" stop-color="#fecdd3"/>
+                        </radialGradient>
+                        <radialGradient id="${p}nose" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fca5a5"/>
+                            <stop offset="45%" stop-color="#ef4444"/>
+                            <stop offset="100%" stop-color="#991b1b"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <g stroke="#7f1d1d" stroke-width="1.6">
+                            <circle cx="33" cy="30" r="9.5" fill="#ef4444"/>
+                            <circle cx="27" cy="42" r="10" fill="#f97316"/>
+                            <circle cx="30" cy="54" r="9" fill="#facc15"/>
+                            <circle cx="87" cy="30" r="9.5" fill="#3b82f6"/>
+                            <circle cx="93" cy="42" r="10" fill="#22c55e"/>
+                            <circle cx="90" cy="54" r="9" fill="#a855f7"/>
+                        </g>
+                        <path d="M36 74q8-7 16 0q8-7 16 0q8-7 16 0v8H36z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8" stroke-linejoin="round"/>
+                        <circle cx="60" cy="49" r="24" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                        <ellipse cx="42" cy="56" rx="5" ry="3.2" fill="#fda4af" opacity="0.75"/>
+                        <ellipse cx="78" cy="56" rx="5" ry="3.2" fill="#fda4af" opacity="0.75"/>
+                        <path d="M42 36q6-7 12 0" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M66 36q6-7 12 0" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+                        <circle cx="48" cy="44" r="3.4" fill="#0f172a"/>
+                        <circle cx="72" cy="44" r="3.4" fill="#0f172a"/>
+                        <circle cx="47" cy="42.8" r="1.2" fill="#ffffff"/>
+                        <circle cx="71" cy="42.8" r="1.2" fill="#ffffff"/>
+                        <path d="M45 60.5c5.5 9.5 24.5 9.5 30 0" fill="none" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round"/>
+                        <path d="M48 61.5c4.5 6.5 19.5 6.5 24 0" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="60" cy="52" r="7.2" fill="url(#${p}nose)" stroke="#991b1b" stroke-width="1.6"/>
+                        <circle cx="57.5" cy="49.5" r="2" fill="#ffffff" opacity="0.85"/>
+                    `
+                })
             },
             {
                 id: 'gg',
                 label: 'GG WP',
-                bg: '#065f46',
                 textColor: '#047857',
                 fontSize: 13.5,
-                icon: `
-                    <path d="M24 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fde047"/>
-                    <path d="M96 24l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#fde047"/>
-                    <path d="M36 22h48v16c0 14-10 24-24 24S36 52 36 38V22z" fill="#facc15" stroke="#92400e" stroke-width="2.2"/>
-                    <path d="M36 27H24c0 12 5 18 12 18" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
-                    <path d="M84 27h12c0 12-5 18-12 18" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
-                    <rect x="55" y="61" width="10" height="11" fill="#eab308" stroke="#92400e" stroke-width="1.8"/>
-                    <rect x="42" y="72" width="36" height="8" rx="3" fill="#d97706" stroke="#92400e" stroke-width="1.8"/>
-                    <polygon points="60,29 63,36 71,37 65,42 67,49 60,45 53,49 55,42 49,37 57,36" fill="#fef08a"/>
-                `
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="44%" r="65%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="62%" stop-color="#065f46"/>
+                            <stop offset="100%" stop-color="#022c22"/>
+                        </radialGradient>
+                        <linearGradient id="${p}cup" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="32%" stop-color="#facc15"/>
+                            <stop offset="72%" stop-color="#d97706"/>
+                            <stop offset="100%" stop-color="#92400e"/>
+                        </linearGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <path d="M23 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fef08a"/>
+                        <path d="M97 22l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#fde047"/>
+                        <circle cx="24" cy="65" r="2.2" fill="#6ee7b7"/>
+                        <circle cx="96" cy="62" r="2.2" fill="#fde047"/>
+                        <path d="M36 24H21c0 14 6 22 16 22" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M84 24h15c0 14-6 22-16 22" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M35 18h50v19c0 14.5-11 25-25 25S35 51.5 35 37V18z" fill="url(#${p}cup)" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M41 22v15c0 9 5 16 11 19" fill="none" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+                        <polygon points="60,26 63.5,33.5 71.5,34.5 65.5,40 67,48 60,44 53,48 54.5,40 48.5,34.5 56.5,33.5" fill="#fef9c3" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round"/>
+                        <rect x="54.5" y="61" width="11" height="10" fill="url(#${p}cup)" stroke="#78350f" stroke-width="1.8"/>
+                        <rect x="40" y="70" width="40" height="9.5" rx="3.5" fill="#451a03" stroke="#facc15" stroke-width="1.8"/>
+                        <rect x="49" y="73" width="22" height="3.5" rx="1.5" fill="#fde047"/>
+                    `
+                })
             },
             {
                 id: 'chill',
                 label: 'ЧИЛЛЮ',
-                bg: '#452c1e',
                 textColor: '#78350f',
-                fontSize: 13,
-                icon: `
-                    <circle cx="44" cy="30" r="10" fill="#4ade80" stroke="#166534" stroke-width="2"/>
-                    <circle cx="76" cy="30" r="10" fill="#4ade80" stroke="#166534" stroke-width="2"/>
-                    <ellipse cx="60" cy="48" rx="26" ry="20" fill="#4ade80" stroke="#166534" stroke-width="2"/>
-                    <line x1="37" y1="30" x2="51" y2="30" stroke="#14532d" stroke-width="2.8" stroke-linecap="round"/>
-                    <line x1="69" y1="30" x2="83" y2="30" stroke="#14532d" stroke-width="2.8" stroke-linecap="round"/>
-                    <circle cx="44" cy="33" r="2.2" fill="#052e16"/>
-                    <circle cx="76" cy="33" r="2.2" fill="#052e16"/>
-                    <path d="M46 52q14 6 28 0" stroke="#14532d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                    <path d="M74 56h18v12a9 9 0 0 1-18 0V56z" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
-                    <path d="M92 59h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#fef3c7" stroke-width="2.5"/>
-                    <path d="M80 51q2-4 0-7M86 51q2-4 0-7" stroke="#fde68a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-                `
+                fontSize: 12.8,
+                build: (p) => ({
+                    defs: `
+                        <radialGradient id="${p}bg" cx="50%" cy="46%" r="68%">
+                            <stop offset="0%" stop-color="#78350f"/>
+                            <stop offset="62%" stop-color="#451a03"/>
+                            <stop offset="100%" stop-color="#1c0d06"/>
+                        </radialGradient>
+                        <radialGradient id="${p}frog" cx="42%" cy="32%" r="70%">
+                            <stop offset="0%" stop-color="#86efac"/>
+                            <stop offset="55%" stop-color="#4ade80"/>
+                            <stop offset="100%" stop-color="#15803d"/>
+                        </radialGradient>
+                    `,
+                    bgFill: `url(#${p}bg)`,
+                    art: `
+                        <circle cx="24" cy="22" r="2" fill="#fde68a" opacity="0.7"/>
+                        <circle cx="96" cy="20" r="2.2" fill="#fde68a" opacity="0.7"/>
+                        <circle cx="43" cy="29" r="11" fill="url(#${p}frog)" stroke="#14532d" stroke-width="2"/>
+                        <circle cx="75" cy="29" r="11" fill="url(#${p}frog)" stroke="#14532d" stroke-width="2"/>
+                        <ellipse cx="59" cy="49" rx="27.5" ry="21" fill="url(#${p}frog)" stroke="#14532d" stroke-width="2.1"/>
+                        <circle cx="43" cy="30" r="7" fill="#ffffff"/>
+                        <circle cx="75" cy="30" r="7" fill="#ffffff"/>
+                        <circle cx="43" cy="32" r="3" fill="#052e16"/>
+                        <circle cx="75" cy="32" r="3" fill="#052e16"/>
+                        <path d="M34 29c3-5.5 15-5.5 18 0z" fill="#4ade80"/>
+                        <path d="M66 29c3-5.5 15-5.5 18 0z" fill="#4ade80"/>
+                        <line x1="35" y1="29" x2="51" y2="29" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/>
+                        <line x1="67" y1="29" x2="83" y2="29" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/>
+                        <ellipse cx="38" cy="52" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.45"/>
+                        <ellipse cx="78" cy="52" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.45"/>
+                        <path d="M44 53.5q15 7.5 29 0" fill="none" stroke="#14532d" stroke-width="2.7" stroke-linecap="round"/>
+                        <path d="M77 52q2.5-4.5 0-8.5M84 50q2.5-4.5 0-8.5M91 52q2-3.5 0-7" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" opacity="0.82"/>
+                        <path d="M73 56h23v14a11.5 11.5 0 0 1-23 0V56z" fill="#fef3c7" stroke="#92400e" stroke-width="2.1"/>
+                        <path d="M96 59.5h4.5a4.8 4.8 0 0 1 0 9.6H96" fill="none" stroke="#fef3c7" stroke-width="2.8" stroke-linecap="round"/>
+                        <ellipse cx="84.5" cy="56.5" rx="9" ry="2.4" fill="#92400e"/>
+                        <circle cx="71" cy="67" r="5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+                    `
+                })
             }
         ];
 
         function renderStickerSvg(st, size = 56) {
+            // Стикер «ЛЮБЛЮ ❤️» рендерится 1-в-1 без изменений
+            if (st.preserveOriginal) {
+                return `
+                    <svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="116" height="116" rx="22" fill="#ffffff" stroke="rgba(0,0,0,0.14)" stroke-width="1.5"/>
+                        <rect x="7" y="7" width="106" height="82" rx="16" fill="${st.bg}"/>
+                        ${st.icon}
+                        <rect x="7" y="84" width="106" height="12" fill="#ffffff"/>
+                        <rect x="7" y="84" width="106" height="29" rx="13" fill="#ffffff"/>
+                        <line x1="7" y1="84" x2="113" y2="84" stroke="rgba(0,0,0,0.08)" stroke-width="1.5"/>
+                        <text x="60" y="103" text-anchor="middle" fill="${st.textColor || '#18181b'}" font-family="Inter, system-ui, sans-serif" font-size="${st.fontSize || 12}" font-weight="900">${st.label}</text>
+                    </svg>
+                `;
+            }
+
+            const p = `st${++stickerRenderSeq}_`;
+            const built = st.build(p);
             return `
                 <svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="2" width="116" height="116" rx="22" fill="#ffffff" stroke="rgba(0,0,0,0.14)" stroke-width="1.5"/>
-                    <rect x="7" y="7" width="106" height="82" rx="16" fill="${st.bg}"/>
-                    ${st.icon}
+                    <defs>
+                        <clipPath id="${p}clip">
+                            <rect x="7" y="7" width="106" height="79" rx="15"/>
+                        </clipPath>
+                        ${built.defs || ''}
+                    </defs>
+                    <rect x="2" y="2" width="116" height="116" rx="22" fill="#ffffff" stroke="rgba(0,0,0,0.16)" stroke-width="1.6"/>
+                    <g clip-path="url(#${p}clip)">
+                        <rect x="7" y="7" width="106" height="79" fill="${built.bgFill}"/>
+                        ${built.art}
+                        <path d="M7 7h106v18c-30 9-76 9-106 0z" fill="#ffffff" opacity="0.09"/>
+                    </g>
                     <rect x="7" y="84" width="106" height="12" fill="#ffffff"/>
                     <rect x="7" y="84" width="106" height="29" rx="13" fill="#ffffff"/>
-                    <line x1="7" y1="84" x2="113" y2="84" stroke="rgba(0,0,0,0.08)" stroke-width="1.5"/>
-                    <text x="60" y="103" text-anchor="middle" fill="${st.textColor || '#18181b'}" font-family="Inter, system-ui, sans-serif" font-size="${st.fontSize || 12}" font-weight="900">${st.label}</text>
+                    <line x1="7" y1="84" x2="113" y2="84" stroke="rgba(0,0,0,0.09)" stroke-width="1.5"/>
+                    <text x="60" y="103.5" text-anchor="middle" fill="${st.textColor || '#18181b'}" font-family="Inter, system-ui, sans-serif" font-size="${st.fontSize || 12}" font-weight="900">${st.label}</text>
                 </svg>
             `;
         }
@@ -1524,7 +2126,7 @@
                 btn.type = 'button';
                 btn.className = 'p-1 rounded-xl bg-stone-950/75 hover:bg-stone-800 border border-amber-200/10 hover:border-amber-300/45 flex items-center justify-center transition hover:scale-105';
                 btn.title = st.label;
-                btn.innerHTML = renderStickerSvg(st, 54);
+                btn.innerHTML = renderStickerSvg(st, 56);
                 btn.onclick = () => {
                     triggerSendSticker(st.id);
                     toggleStickerPopover(false);
@@ -1546,11 +2148,11 @@
             const wrap = document.createElement('div');
             wrap.className = 'floating-sticker flex flex-col items-center gap-1';
             wrap.innerHTML = `
-                ${renderStickerSvg(st, 110)}
+                ${renderStickerSvg(st, 118)}
                 ${senderName ? `<span class="px-2.5 py-0.5 rounded-full bg-stone-950/90 border border-amber-300/35 text-[10px] font-bold text-amber-200">${escapeHtml(senderName)}</span>` : ''}
             `;
             overlay.appendChild(wrap);
-            setTimeout(() => wrap.remove(), 2400);
+            setTimeout(() => wrap.remove(), 2450);
         }
 
         function triggerSendSticker(stickerId) {
@@ -1577,15 +2179,14 @@
             }
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
         // ============================================================
         // 4. НАСТРОЙКИ ТЕМ И ЛОББИ
         // ============================================================
         const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
         const LAST_GAME_STORAGE_KEY = 'ru_checkers_last_game_v2';
+        const MY_FRIEND_CODE_KEY = 'ru_checkers_my_friend_code_v1';
+        const FRIENDS_STORAGE_KEY = 'ru_checkers_friends_v1';
+        const INVITES_STORAGE_KEY = 'ru_checkers_pending_invites_v1';
 
         let hostColorChoice = 'w';
         let selectedMandatoryCapture = true;
@@ -1704,23 +2305,72 @@
             return Number(selectedTurnSeconds) || 0;
         }
 
-        function getPlayerName() {
-            const raw = (document.getElementById('player-name').value || '').trim();
-            if (raw) {
-                try { localStorage.setItem('ru_checkers_name', raw); } catch (e) {}
-                return raw;
+        function isGenericPlayerName(name) {
+            const n = String(name || '').trim().toLowerCase();
+            return !n || n === 'игрок' || n === 'соперник' || n === 'партнёр' || n === 'партнер' || n === 'белые' || n === 'чёрные' || n === 'черные' || n === 'вы';
+        }
+
+        function pickBestPlayerName(...candidates) {
+            for (const c of candidates) {
+                const s = String(c || '').trim();
+                if (s && !isGenericPlayerName(s)) return s.slice(0, 20);
+            }
+            for (const c of candidates) {
+                const s = String(c || '').trim();
+                if (s) return s.slice(0, 20);
             }
             return 'Игрок';
         }
 
+        function getPlayerName() {
+            const inputEl = document.getElementById('player-name');
+            const raw = (inputEl?.value || '').trim();
+            if (raw) {
+                try { localStorage.setItem('ru_checkers_name', raw); } catch (e) {}
+                return raw;
+            }
+            try {
+                const saved = (localStorage.getItem('ru_checkers_name') || '').trim();
+                if (saved) {
+                    if (inputEl) inputEl.value = saved;
+                    return saved;
+                }
+            } catch (e) {}
+            return 'Игрок';
+        }
+
         // ============================================================
-        // 5. ТИХИЙ MQTT-ТРАНСПОРТ (EMQX + РЕЗЕРВ HIVEMQ) И ЗАЩИТА
+        // 5. ТИХИЙ MQTT-ТРАНСПОРТ, ЛИЧНЫЙ ИНБОКС И СИСТЕМА ДРУЗЕЙ
         // ============================================================
         const BROKERS = {
             E: 'wss://broker.emqx.io:8084/mqtt',
             H: 'wss://broker.hivemq.com:8884/mqtt'
         };
         const sessionId = 's_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+        function normalizeFriendCode(raw) {
+            return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        }
+
+        function formatFriendCode(code) {
+            const c = normalizeFriendCode(code);
+            return c.length > 3 ? `${c.slice(0, 3)}-${c.slice(3)}` : c;
+        }
+
+        function getOrCreateMyFriendCode() {
+            try {
+                const existing = normalizeFriendCode(localStorage.getItem(MY_FRIEND_CODE_KEY));
+                if (existing.length === 6) return existing;
+            } catch (e) {}
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            try { localStorage.setItem(MY_FRIEND_CODE_KEY, code); } catch (e) {}
+            return code;
+        }
+
+        const myFriendCode = getOrCreateMyFriendCode();
+        const myInboxTopic = `rucheckers/v3/inbox/${myFriendCode}`;
 
         let mqttClient = null;
         let mqttConnected = false;
@@ -1730,12 +2380,22 @@
         let heartbeatTimer = null;
         let presenceCheckTimer = null;
         let lastPeerSeen = 0;
+        let joinRetryTimer = null;
+
+        // Хранилище друзей, статусов онлайн и входящих/исходящих вызовов
+        let friendsList = []; // [{ code, name, addedAt }]
+        let friendPresence = {}; // { [code]: { lastSeen, status, name } }
+        let incomingInvites = []; // [{ id, kind: 'rematch'|'invite'|'friend_req', fromCode, fromName, roomCode, settings, hostColor, createdAt }]
+        let outgoingRematch = null; // { id, roomCode, topic, myColor, myName, settings, opponentCode, opponentName, createdAt, resendTimer }
+        let friendPingTimer = null;
+        const handledInviteIds = new Set();
+        const handledInviteRooms = new Set();
 
         // Token Bucket анти-флуд (в фоне)
         const rateLimiter = {
-            tokens: 24,
-            maxTokens: 24,
-            refillRate: 10,
+            tokens: 36,
+            maxTokens: 36,
+            refillRate: 14,
             lastRefill: Date.now(),
             allow() {
                 const now = Date.now();
@@ -1747,6 +2407,613 @@
                 return true;
             }
         };
+
+        function loadFriendsFromStorage() {
+            try {
+                const raw = localStorage.getItem(FRIENDS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(parsed)) {
+                    friendsList = parsed
+                        .map(f => ({
+                            code: normalizeFriendCode(f.code),
+                            name: String(f.name || 'Друг').slice(0, 20),
+                            addedAt: f.addedAt || Date.now()
+                        }))
+                        .filter(f => f.code.length === 6 && f.code !== myFriendCode);
+                }
+            } catch (e) {
+                friendsList = [];
+            }
+        }
+
+        function saveFriendsToStorage() {
+            try { localStorage.setItem(FRIENDS_STORAGE_KEY, JSON.stringify(friendsList)); } catch (e) {}
+        }
+
+        function loadPendingInvitesFromStorage() {
+            try {
+                const raw = localStorage.getItem(INVITES_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                const cutoff = Date.now() - 10 * 60 * 1000;
+                if (Array.isArray(parsed)) {
+                    incomingInvites = parsed.filter(inv => inv && inv.id && (inv.createdAt || 0) > cutoff);
+                }
+            } catch (e) {
+                incomingInvites = [];
+            }
+        }
+
+        function savePendingInvitesToStorage() {
+            try { localStorage.setItem(INVITES_STORAGE_KEY, JSON.stringify(incomingInvites)); } catch (e) {}
+        }
+
+        function isFriend(code) {
+            const norm = normalizeFriendCode(code);
+            return friendsList.some(f => f.code === norm);
+        }
+
+        function upsertFriend(code, name) {
+            const norm = normalizeFriendCode(code);
+            if (norm.length !== 6 || norm === myFriendCode) return false;
+            const cleanName = (name || '').trim().slice(0, 20);
+            const idx = friendsList.findIndex(f => f.code === norm);
+            if (idx >= 0) {
+                if (cleanName && cleanName !== 'Игрок') friendsList[idx].name = cleanName;
+            } else {
+                friendsList.unshift({ code: norm, name: cleanName || `Игрок ${formatFriendCode(norm)}`, addedAt: Date.now() });
+            }
+            saveFriendsToStorage();
+            renderFriendsUI();
+            if (typeof updateOpponentFriendButtons === 'function') updateOpponentFriendButtons();
+            return true;
+        }
+
+        window.copyMyFriendCode = () => {
+            const formatted = formatFriendCode(myFriendCode);
+            copyTextFallback(formatted);
+            showToast(`Код дружбы ${formatted} скопирован!`, 'success');
+        };
+
+        window.addFriendByCode = (e) => {
+            if (e) e.preventDefault();
+            const inp = document.getElementById('add-friend-code-input');
+            const norm = normalizeFriendCode(inp.value);
+            if (norm.length !== 6) {
+                showToast('Введите 6-значный код друга (например, A7K-29P).', 'error');
+                return;
+            }
+            if (norm === myFriendCode) {
+                showToast('Это ваш собственный код дружбы :)', 'info');
+                return;
+            }
+            const already = isFriend(norm);
+            upsertFriend(norm, '');
+            inp.value = '';
+            sendToInbox(norm, {
+                type: 'FRIEND_REQ',
+                id: 'fr_' + myFriendCode + '_' + Date.now().toString(36),
+                fromCode: myFriendCode,
+                fromName: getPlayerName()
+            });
+            pingSingleFriend(norm);
+            showToast(already ? 'Запрос на дружбу отправлен повторно.' : `Друг ${formatFriendCode(norm)} добавлен! Запрос отправлен.`, 'success');
+        };
+
+        window.removeFriend = (code) => {
+            const norm = normalizeFriendCode(code);
+            const f = friendsList.find(x => x.code === norm);
+            openConfirmModal('Удалить друга?', `Убрать «${f?.name || formatFriendCode(norm)}» из списка друзей?`, () => {
+                friendsList = friendsList.filter(x => x.code !== norm);
+                saveFriendsToStorage();
+                renderFriendsUI();
+                if (typeof updateOpponentFriendButtons === 'function') updateOpponentFriendButtons();
+                showToast('Удалён из списка друзей.');
+            });
+        };
+
+        window.addCurrentOpponentAsFriend = () => {
+            if (gameMode !== 'online') return;
+            const oppColor = myColor === 'w' ? 'b' : 'w';
+            const opp = state.players[oppColor];
+            if (!opp || !opp.friendCode) {
+                showToast('Соперник ещё не подключился.', 'info');
+                return;
+            }
+            const already = isFriend(opp.friendCode);
+            upsertFriend(opp.friendCode, opp.name);
+            sendToInbox(opp.friendCode, {
+                type: 'FRIEND_REQ',
+                id: 'fr_' + myFriendCode + '_' + Date.now().toString(36),
+                fromCode: myFriendCode,
+                fromName: getPlayerName()
+            });
+            pingSingleFriend(opp.friendCode);
+            showToast(already ? `${opp.name} уже у вас в друзьях!` : `${opp.name} добавлен(а) в друзья!`, 'success');
+        };
+
+        function sendToInbox(targetCode, obj) {
+            const norm = normalizeFriendCode(targetCode);
+            if (!mqttClient || !mqttConnected || norm.length !== 6) return;
+            try {
+                mqttClient.publish(
+                    `rucheckers/v3/inbox/${norm}`,
+                    JSON.stringify({ ...obj, sender: sessionId, fromCode: obj.fromCode || myFriendCode, ts: Date.now() }),
+                    { qos: 0 }
+                );
+            } catch (e) {}
+        }
+
+        function pingSingleFriend(code) {
+            const status = (gameMode === 'online' && state.status === 'playing') ? 'in_game' : 'lobby';
+            sendToInbox(code, {
+                type: 'PRESENCE_PING',
+                fromCode: myFriendCode,
+                fromName: getPlayerName(),
+                status
+            });
+        }
+
+        function pingAllFriends() {
+            if (!mqttConnected || friendsList.length === 0) return;
+            friendsList.forEach(f => pingSingleFriend(f.code));
+        }
+
+        function startFriendsPresenceLoop() {
+            if (friendPingTimer) clearInterval(friendPingTimer);
+            friendPingTimer = setInterval(() => {
+                pingAllFriends();
+                pruneExpiredInvites();
+                renderFriendsUI();
+            }, 8000);
+        }
+
+        function pruneExpiredInvites() {
+            const cutoff = Date.now() - 10 * 60 * 1000;
+            const before = incomingInvites.length;
+            incomingInvites = incomingInvites.filter(inv => (inv.createdAt || 0) > cutoff);
+            if (incomingInvites.length !== before) {
+                savePendingInvitesToStorage();
+                renderInvitesUI();
+            }
+        }
+
+        function addIncomingInvite(inv) {
+            if (!inv || !inv.id || inv.fromCode === myFriendCode) return;
+            if (handledInviteIds.has(inv.id)) return;
+            const invRoom = inv.roomCode ? String(inv.roomCode).toUpperCase().slice(0, 5) : '';
+            if ((inv.kind === 'rematch' || inv.kind === 'invite') && invRoom) {
+                if (handledInviteRooms.has(invRoom)) return;
+                if (gameMode === 'online' && roomCode && roomCode.toUpperCase() === invRoom) return;
+            }
+            if (inv.kind === 'friend_req' && isFriend(inv.fromCode)) {
+                upsertFriend(inv.fromCode, inv.fromName);
+                sendToInbox(inv.fromCode, { type: 'FRIEND_ACCEPT', fromCode: myFriendCode, fromName: getPlayerName() });
+                return;
+            }
+            const existingIdx = incomingInvites.findIndex(x =>
+                x.id === inv.id || (x.kind === inv.kind && x.fromCode === inv.fromCode)
+            );
+            const isBrandNew = existingIdx < 0;
+            const normalized = { ...inv, createdAt: Date.now() };
+            if (existingIdx >= 0) {
+                const prevRoom = incomingInvites[existingIdx].roomCode;
+                incomingInvites[existingIdx] = normalized;
+                if (prevRoom !== inv.roomCode) playSound('notify');
+            } else {
+                incomingInvites.unshift(normalized);
+                playSound('notify');
+            }
+            savePendingInvitesToStorage();
+            renderInvitesUI();
+            if (typeof syncRematchBannersInGame === 'function') syncRematchBannersInGame();
+
+            if (isBrandNew) {
+                if (inv.kind === 'rematch') {
+                    showToast(`⚔️ ${inv.fromName} зовёт на реванш!`, 'success');
+                } else if (inv.kind === 'invite') {
+                    showToast(`♟️ ${inv.fromName} приглашает сыграть партию!`, 'success');
+                } else if (inv.kind === 'friend_req') {
+                    showToast(`👋 ${inv.fromName} хочет добавить вас в друзья!`, 'info');
+                }
+            }
+        }
+
+        function removeIncomingInviteById(id) {
+            incomingInvites = incomingInvites.filter(x => x.id !== id);
+            savePendingInvitesToStorage();
+            renderInvitesUI();
+            if (typeof syncRematchBannersInGame === 'function') syncRematchBannersInGame();
+        }
+
+        function formatInviteSummary(inv) {
+            const s = inv.settings || {};
+            const ruleTxt = s.mandatoryCapture === false ? 'Свободный бой' : 'Классика ФШР';
+            const timerTxt = s.turnSeconds > 0 ? `${s.turnSeconds}с/ход` : 'Без таймера';
+            return `${ruleTxt} · ${timerTxt}`;
+        }
+
+        function renderInvitesUI() {
+            const sec = document.getElementById('lobby-invites-section');
+            const list = document.getElementById('lobby-invites-list');
+            const badge = document.getElementById('header-friends-badge');
+            if (!sec || !list) return;
+
+            const hasOutgoingInLobby = !!outgoingRematch && document.getElementById('game-view').classList.contains('hidden');
+            const totalCount = incomingInvites.length;
+
+            if (badge) {
+                if (totalCount > 0) {
+                    badge.textContent = totalCount > 9 ? '9+' : String(totalCount);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            list.innerHTML = '';
+
+            if (hasOutgoingInLobby) {
+                const card = document.createElement('div');
+                card.className = 'club-card rounded-2xl p-3.5 sm:p-4 border border-amber-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-amber-100 truncate">Ожидание реванша с ${escapeHtml(outgoingRematch.opponentName || 'соперником')}...</div>
+                            <div class="text-[11px] text-amber-200/65">Как только соперник нажмёт «Принять», партия откроется автоматически</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cancelOutgoingRematch()" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-200/20 text-amber-100 text-xs font-bold transition shrink-0">
+                        Отменить
+                    </button>
+                `;
+                list.appendChild(card);
+            }
+
+            incomingInvites.forEach(inv => {
+                const card = document.createElement('div');
+                card.className = 'club-card invite-card-glow rounded-2xl p-3.5 sm:p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+                if (inv.kind === 'friend_req') {
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0 text-emerald-300">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
+                                    <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-extrabold text-amber-50 truncate">${escapeHtml(inv.fromName)} хочет добавить вас в друзья</div>
+                                <div class="text-[11px] text-amber-200/70 font-mono">Код: ${formatFriendCode(inv.fromCode)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="acceptFriendRequest('${escapeHtml(inv.id)}')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-gold text-xs font-extrabold">Принять</button>
+                            <button type="button" onclick="declineIncomingInvite('${escapeHtml(inv.id)}')" class="px-3 py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-amber-200/15 text-amber-100/80 text-xs font-semibold transition">Отклонить</button>
+                        </div>
+                    `;
+                } else {
+                    const isRematch = inv.kind === 'rematch';
+                    const title = isRematch
+                        ? `Реванш от ${escapeHtml(inv.fromName)}`
+                        : `Приглашение от ${escapeHtml(inv.fromName)}`;
+                    const btnText = isRematch ? 'Принять реванш' : 'Принять и играть';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center shrink-0 text-amber-300">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs sm:text-sm font-extrabold text-amber-50 truncate">${title}</span>
+                                    ${isRematch ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/40 shrink-0">Реванш</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-amber-200/70 mt-0.5">${formatInviteSummary(inv)} · Комната <span class="font-mono text-amber-300">${escapeHtml(inv.roomCode || '')}</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="acceptIncomingGameInvite('${escapeHtml(inv.id)}')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-gold text-xs font-extrabold whitespace-nowrap">${btnText}</button>
+                            <button type="button" onclick="declineIncomingInvite('${escapeHtml(inv.id)}')" class="px-3 py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-amber-200/15 text-amber-100/80 text-xs font-semibold transition">Отклонить</button>
+                        </div>
+                    `;
+                }
+                list.appendChild(card);
+            });
+
+            sec.classList.toggle('hidden', list.children.length === 0);
+            renderFriendsModalBody();
+        }
+
+        function renderFriendsUI() {
+            const container = document.getElementById('friends-list-container');
+            const countBadge = document.getElementById('friends-online-count');
+            if (!container) return;
+
+            const now = Date.now();
+            let onlineCount = 0;
+
+            const sorted = [...friendsList].sort((a, b) => {
+                const aOn = friendPresence[a.code] && (now - friendPresence[a.code].lastSeen < 22000);
+                const bOn = friendPresence[b.code] && (now - friendPresence[b.code].lastSeen < 22000);
+                if (aOn !== bOn) return aOn ? -1 : 1;
+                return (b.addedAt || 0) - (a.addedAt || 0);
+            });
+
+            sorted.forEach(f => {
+                const p = friendPresence[f.code];
+                if (p && (now - p.lastSeen < 22000)) onlineCount++;
+            });
+
+            if (countBadge) {
+                countBadge.textContent = `${onlineCount} в сети`;
+                countBadge.className = onlineCount > 0
+                    ? 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300'
+                    : 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-stone-950/85 border border-amber-200/15 text-amber-200/65';
+            }
+
+            if (sorted.length === 0) {
+                container.innerHTML = `<div class="text-xs text-amber-200/50 py-2">Список друзей пока пуст. Добавьте друга по коду выше или прямо во время онлайн-партии.</div>`;
+                renderFriendsModalBody();
+                return;
+            }
+
+            container.innerHTML = '';
+            sorted.forEach(f => {
+                const p = friendPresence[f.code];
+                const isOnline = p && (now - p.lastSeen < 22000);
+                const statusLabel = isOnline
+                    ? (p.status === 'in_game' ? 'В партии' : 'В сети')
+                    : 'Не в сети';
+                const dotClass = isOnline
+                    ? (p.status === 'in_game' ? 'bg-amber-400' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]')
+                    : 'bg-stone-600';
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-stone-950/65 border border-amber-200/12 hover:border-amber-300/30 transition';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}"></span>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-amber-50 truncate">${escapeHtml(f.name)}</div>
+                            <div class="text-[10.5px] text-amber-200/55 flex items-center gap-1.5">
+                                <span>${statusLabel}</span>
+                                <span>·</span>
+                                <span class="font-mono">${formatFriendCode(f.code)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="inviteFriendToGame('${escapeHtml(f.code)}')"
+                            class="px-3 py-1.5 rounded-lg bg-amber-500/18 hover:bg-amber-500/32 border border-amber-400/35 text-amber-200 text-xs font-bold transition whitespace-nowrap">
+                            Позвать играть
+                        </button>
+                        <button type="button" onclick="removeFriend('${escapeHtml(f.code)}')"
+                            class="p-1.5 rounded-lg bg-stone-900/80 hover:bg-rose-950/70 border border-amber-200/10 hover:border-rose-400/35 text-amber-200/50 hover:text-rose-200 transition"
+                            title="Удалить из друзей">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            renderFriendsModalBody();
+        }
+
+        function renderFriendsModalBody() {
+            const modal = document.getElementById('friends-modal');
+            const body = document.getElementById('friends-modal-body');
+            if (!body || !modal || modal.classList.contains('hidden')) return;
+
+            let html = '';
+            if (incomingInvites.length > 0) {
+                html += `<div class="space-y-2"><div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-300/80">Входящие вызовы</div>`;
+                incomingInvites.forEach(inv => {
+                    if (inv.kind === 'friend_req') {
+                        html += `
+                            <div class="p-2.5 rounded-xl bg-emerald-950/45 border border-emerald-400/35 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-amber-50 truncate">${escapeHtml(inv.fromName)}</div>
+                                    <div class="text-[10.5px] text-amber-200/70">Хочет добавить в друзья</div>
+                                </div>
+                                <div class="flex gap-1.5 shrink-0">
+                                    <button type="button" onclick="acceptFriendRequest('${escapeHtml(inv.id)}')" class="px-2.5 py-1 rounded-lg btn-gold text-[11px] font-extrabold">Принять</button>
+                                    <button type="button" onclick="declineIncomingInvite('${escapeHtml(inv.id)}')" class="px-2 py-1 rounded-lg bg-stone-800 text-amber-100/80 text-[11px]">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const lbl = inv.kind === 'rematch' ? 'Реванш' : 'Приглашение';
+                        html += `
+                            <div class="p-2.5 rounded-xl invite-card-glow border flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-amber-50 truncate">${lbl}: ${escapeHtml(inv.fromName)}</div>
+                                    <div class="text-[10.5px] text-amber-200/75">${formatInviteSummary(inv)}</div>
+                                </div>
+                                <div class="flex gap-1.5 shrink-0">
+                                    <button type="button" onclick="closeFriendsModal(); acceptIncomingGameInvite('${escapeHtml(inv.id)}')" class="px-2.5 py-1 rounded-lg btn-gold text-[11px] font-extrabold">Играть</button>
+                                    <button type="button" onclick="declineIncomingInvite('${escapeHtml(inv.id)}')" class="px-2 py-1 rounded-lg bg-stone-800 text-amber-100/80 text-[11px]">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                html += `</div>`;
+            }
+
+            html += `<div class="space-y-1.5"><div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-300/80">Ваши друзья (${friendsList.length})</div>`;
+            if (friendsList.length === 0) {
+                html += `<div class="text-amber-200/50 py-2">Пока никого нет. Добавьте друзей в главном меню или во время партии.</div>`;
+            } else {
+                const now = Date.now();
+                friendsList.forEach(f => {
+                    const p = friendPresence[f.code];
+                    const isOnline = p && (now - p.lastSeen < 22000);
+                    const dotClass = isOnline ? (p.status === 'in_game' ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-stone-600';
+                    html += `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-stone-950/70 border border-amber-200/12">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
+                                <span class="font-bold text-amber-50 truncate">${escapeHtml(f.name)}</span>
+                            </div>
+                            <button type="button" onclick="closeFriendsModal(); inviteFriendToGame('${escapeHtml(f.code)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold text-[11px] shrink-0">Позвать</button>
+                        </div>
+                    `;
+                });
+            }
+            html += `</div>`;
+            body.innerHTML = html;
+        }
+
+        window.scrollToFriendsOrOpenModal = () => {
+            const inLobby = !document.getElementById('lobby-view').classList.contains('hidden');
+            if (inLobby) {
+                const target = incomingInvites.length > 0
+                    ? document.getElementById('lobby-invites-section')
+                    : document.getElementById('lobby-friends-card');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                document.getElementById('modal-my-friend-code').textContent = formatFriendCode(myFriendCode);
+                document.getElementById('friends-modal').classList.remove('hidden');
+                renderFriendsModalBody();
+            }
+        };
+
+        window.closeFriendsModal = () => {
+            document.getElementById('friends-modal').classList.add('hidden');
+        };
+
+        window.acceptFriendRequest = (inviteId) => {
+            const inv = incomingInvites.find(x => x.id === inviteId);
+            if (!inv) return;
+            upsertFriend(inv.fromCode, inv.fromName);
+            removeIncomingInviteById(inviteId);
+            sendToInbox(inv.fromCode, {
+                type: 'FRIEND_ACCEPT',
+                fromCode: myFriendCode,
+                fromName: getPlayerName()
+            });
+            pingSingleFriend(inv.fromCode);
+            showToast(`${inv.fromName} теперь у вас в друзьях!`, 'success');
+        };
+
+        window.declineIncomingInvite = (inviteId) => {
+            const inv = incomingInvites.find(x => x.id === inviteId);
+            if (!inv) return;
+            handledInviteIds.add(inv.id);
+            if (inv.roomCode) handledInviteRooms.add(String(inv.roomCode).toUpperCase().slice(0, 5));
+            removeIncomingInviteById(inviteId);
+            if (inv.kind === 'rematch' || inv.kind === 'invite') {
+                sendToInbox(inv.fromCode, {
+                    type: 'INVITE_DECLINE',
+                    id: inv.id,
+                    kind: inv.kind,
+                    fromCode: myFriendCode,
+                    fromName: getPlayerName()
+                });
+            }
+            showToast('Отклонено.');
+        };
+
+        function handleInboxMqtt(msg) {
+            if (!msg || typeof msg !== 'object') return;
+            const senderCode = normalizeFriendCode(msg.fromCode);
+            if (!senderCode || senderCode === myFriendCode) return;
+
+            if (msg.type === 'PRESENCE_PING') {
+                friendPresence[senderCode] = {
+                    lastSeen: Date.now(),
+                    status: msg.status || 'lobby',
+                    name: msg.fromName || ''
+                };
+                if (isFriend(senderCode) && msg.fromName && !isGenericPlayerName(msg.fromName)) {
+                    const f = friendsList.find(x => x.code === senderCode);
+                    if (f && f.name !== msg.fromName) {
+                        f.name = String(msg.fromName).slice(0, 20);
+                        saveFriendsToStorage();
+                    }
+                }
+                sendToInbox(senderCode, {
+                    type: 'PRESENCE_PONG',
+                    fromCode: myFriendCode,
+                    fromName: getPlayerName(),
+                    status: (gameMode === 'online' && state.status === 'playing') ? 'in_game' : 'lobby'
+                });
+                renderFriendsUI();
+                return;
+            }
+
+            if (msg.type === 'PRESENCE_PONG') {
+                friendPresence[senderCode] = {
+                    lastSeen: Date.now(),
+                    status: msg.status || 'lobby',
+                    name: msg.fromName || ''
+                };
+                if (isFriend(senderCode) && msg.fromName && !isGenericPlayerName(msg.fromName)) {
+                    const f = friendsList.find(x => x.code === senderCode);
+                    if (f && f.name !== msg.fromName) {
+                        f.name = String(msg.fromName).slice(0, 20);
+                        saveFriendsToStorage();
+                    }
+                }
+                renderFriendsUI();
+                return;
+            }
+
+            if (msg.type === 'FRIEND_REQ') {
+                addIncomingInvite({
+                    id: msg.id || ('fr_' + senderCode),
+                    kind: 'friend_req',
+                    fromCode: senderCode,
+                    fromName: String(msg.fromName || 'Игрок').slice(0, 20)
+                });
+                return;
+            }
+
+            if (msg.type === 'FRIEND_ACCEPT') {
+                upsertFriend(senderCode, msg.fromName);
+                friendPresence[senderCode] = { lastSeen: Date.now(), status: 'lobby', name: msg.fromName };
+                renderFriendsUI();
+                showToast(`${msg.fromName || formatFriendCode(senderCode)} принял(а) заявку в друзья!`, 'success');
+                playSound('notify');
+                return;
+            }
+
+            if (msg.type === 'REMATCH_INVITE' || msg.type === 'GAME_INVITE') {
+                if (!msg.roomCode) return;
+                addIncomingInvite({
+                    id: msg.id || ('inv_' + msg.roomCode),
+                    kind: msg.type === 'REMATCH_INVITE' ? 'rematch' : 'invite',
+                    fromCode: senderCode,
+                    fromName: String(msg.fromName || 'Соперник').slice(0, 20),
+                    roomCode: String(msg.roomCode).toUpperCase().slice(0, 5),
+                    settings: msg.settings || { mandatoryCapture: true, turnSeconds: 0, timeoutAction: 'loss' },
+                    hostColor: msg.hostColor || 'w'
+                });
+                return;
+            }
+
+            if (msg.type === 'INVITE_CANCEL') {
+                if (msg.id) removeIncomingInviteById(msg.id);
+                return;
+            }
+
+            if (msg.type === 'INVITE_DECLINE') {
+                if (outgoingRematch && (outgoingRematch.id === msg.id || outgoingRematch.opponentCode === senderCode)) {
+                    clearOutgoingRematchState();
+                    showToast(`${msg.fromName || 'Соперник'} отклонил(а) ${msg.kind === 'rematch' ? 'реванш' : 'приглашение'}.`, 'info');
+                }
+                return;
+            }
+        }
 
         function loadMqttScript(onReady) {
             if (window.mqtt) { onReady(); return; }
@@ -1796,10 +3063,18 @@
             client.on('connect', () => {
                 if (fallbackTimer) clearTimeout(fallbackTimer);
                 mqttConnected = true;
+
+                client.subscribe(myInboxTopic, { qos: 0 });
+                setTimeout(pingAllFriends, 300);
+
+                if (outgoingRematch && outgoingRematch.topic) {
+                    client.subscribe(outgoingRematch.topic, { qos: 0 });
+                }
+
                 if (currentTopic) {
                     client.subscribe(currentTopic, { qos: 0 });
-                    if (gameMode === 'online' && !isHost) {
-                        sendMqtt({ type: 'JOIN', name: getPlayerName() });
+                    if (gameMode === 'online' && !isHost && state.status === 'waiting') {
+                        sendMqtt({ type: 'JOIN', name: getPlayerName(), friendCode: myFriendCode });
                     }
                 }
             });
@@ -1808,13 +3083,27 @@
             client.on('error', () => { mqttConnected = false; });
 
             client.on('message', (topic, payload) => {
-                if (topic !== currentTopic) return;
                 if (!rateLimiter.allow()) return;
                 try {
                     const msg = JSON.parse(payload.toString());
                     if (!msg || typeof msg !== 'object') return;
                     if (msg.sender === sessionId) return;
-                    handleIncomingMqtt(msg);
+
+                    if (topic === myInboxTopic) {
+                        handleInboxMqtt(msg);
+                        return;
+                    }
+                    if (outgoingRematch && topic === outgoingRematch.topic) {
+                        if (typeof handleOutgoingRematchRoomMessage === 'function') {
+                            handleOutgoingRematchRoomMessage(msg);
+                        }
+                        return;
+                    }
+                    if (topic === currentTopic) {
+                        if (typeof handleIncomingMqtt === 'function') {
+                            handleIncomingMqtt(msg);
+                        }
+                    }
                 } catch (e) {}
             });
         }
@@ -1836,10 +3125,15 @@
             }
         }
 
-        function sendMqtt(obj) {
-            if (!mqttClient || !mqttConnected || !currentTopic) return;
+        function sendMqtt(obj, topicOverride = null) {
+            const target = topicOverride || currentTopic;
+            if (!mqttClient || !mqttConnected || !target) return;
             try {
-                mqttClient.publish(currentTopic, JSON.stringify({ ...obj, sender: sessionId, ts: Date.now() }), { qos: 0 });
+                mqttClient.publish(
+                    target,
+                    JSON.stringify({ ...obj, sender: sessionId, fromCode: myFriendCode, ts: Date.now() }),
+                    { qos: 0 }
+                );
             } catch (e) {}
         }
 
@@ -1872,6 +3166,7 @@
         function stopOnlineTimers() {
             if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
             if (presenceCheckTimer) { clearInterval(presenceCheckTimer); presenceCheckTimer = null; }
+            if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
         }
 
         // ============================================================
@@ -1885,6 +3180,12 @@
         let boardFlipped = false;
         let botThinking = false;
         let isAnimating = false;
+        let pendingInviteResendTimer = null;
+        let lastLandedSq = null; // { r, c, at } для мягкого приземления шашки
+        let animCapturedSet = null; // Для корректного отображения ✕ во время серийной анимации соперника
+
+        // Запоминаем последнего онлайн-соперника для надёжного реванша
+        let lastOnlineOpponent = null; // { friendCode, name, lastMyColor, settings }
 
         // Навигация по ходам
         let viewIndex = null; // null = текущая (живая) позиция
@@ -1985,6 +3286,20 @@
             return Math.max(0, viewIndex);
         }
 
+        function rememberOnlineOpponent() {
+            if (gameMode !== 'online') return;
+            const oppColor = myColor === 'w' ? 'b' : 'w';
+            const opp = state.players[oppColor];
+            if (opp && opp.friendCode) {
+                lastOnlineOpponent = {
+                    friendCode: normalizeFriendCode(opp.friendCode),
+                    name: opp.name || 'Соперник',
+                    lastMyColor: myColor,
+                    settings: { ...state.settings, hasPin: false }
+                };
+            }
+        }
+
         // Генерация всех взятий для одной шашки с учётом турецкого удара и превращения во время боя
         function getPieceCaptures(board, r, c, alreadyCapturedSet = new Set(), mandatoryContinuation = true) {
             const piece = board[r][c];
@@ -2009,7 +3324,6 @@
                 }
                 return rawCaptures;
             } else {
-                // Дальнобойная дамка
                 for (const [dr, dc] of dirs) {
                     let cr = r + dr, cc = c + dc;
                     let enemyPos = null;
@@ -2023,19 +3337,17 @@
                                 });
                             }
                         } else {
-                            if (enemyPos) break; // Вторая фигура на пути
+                            if (enemyPos) break;
                             if (cell.color === enemy && !alreadyCapturedSet.has(`${cr},${cc}`)) {
                                 enemyPos = { r: cr, c: cc };
                             } else {
-                                break; // Своя или уже сбитая в этой серии
+                                break;
                             }
                         }
                         cr += dr; cc += dc;
                     }
                 }
 
-                // По правилам ФШР: если при взятии дамкой с некоторых полей приземления есть продолжение боя,
-                // дамка обязана приземлиться на одно из этих полей.
                 if (mandatoryContinuation && rawCaptures.length > 1) {
                     const byVictim = new Map();
                     rawCaptures.forEach(m => {
@@ -2110,7 +3422,6 @@
             return { mustCapture: false, moves: quiet };
         }
 
-        // Независимая валидация полного хода (включая серийное взятие)
         function validateAndSimulateTurn(board, color, steps) {
             if (!Array.isArray(steps) || steps.length === 0) return null;
             const mandatory = state.settings.mandatoryCapture;
@@ -2159,13 +3470,11 @@
                 }
             }
 
-            // При обязательном бое серия не может быть прервана раньше времени
             if (isCaptureTurn && mandatory && chain) {
                 const more = getPieceCaptures(simBoard, chain.r, chain.c, capturedCoords, true);
                 if (more.length > 0) return null;
             }
 
-            // Снимаем все сбитые шашки (турецкий удар)
             capturedCoords.forEach(k => {
                 const [cr, cc] = k.split(',').map(Number);
                 simBoard[cr][cc] = null;
@@ -2214,7 +3523,7 @@
         }
 
         // ============================================================
-        // 7. ПЛАВНЫЕ АНИМАЦИИ ХОДОВ И ВЗЯТИЙ
+        // 7. УЛУЧШЕННЫЕ ПЛАВНЫЕ АНИМАЦИИ ХОДОВ И ВЗЯТИЙ (GPU)
         // ============================================================
         function createPieceInnerHTML(piece) {
             if (!piece.king) return '';
@@ -2226,68 +3535,174 @@
             return { vr: boardFlipped ? 7 - r : r, vc: boardFlipped ? 7 - c : c };
         }
 
+        function spawnCaptureImpactEffects(capR, capC, dissolveNow) {
+            const layer = document.getElementById('anim-layer');
+            const grid = document.getElementById('board-grid');
+            if (!layer || !grid) return;
+
+            const capV = boardToVisual(capR, capC);
+            const capSqEl = grid.children[capV.vr * 8 + capV.vc];
+            const capPieceEl = capSqEl ? capSqEl.querySelector('.piece') : null;
+
+            if (capPieceEl) {
+                if (dissolveNow) {
+                    capPieceEl.style.animation = 'dissolvePieceSmooth 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+                } else {
+                    capPieceEl.style.transform = 'scale(0.9)';
+                    capPieceEl.style.opacity = '0.42';
+                    capPieceEl.style.filter = 'grayscale(0.55) brightness(1.25)';
+                }
+            }
+
+            const fxWrap = document.createElement('div');
+            fxWrap.className = 'anim-piece-wrap';
+            fxWrap.style.left = '0';
+            fxWrap.style.top = '0';
+            fxWrap.style.transform = `translate3d(${capV.vc * 100}%, ${capV.vr * 100}%, 0)`;
+
+            const sparkColors = ['#fde047', '#fb923c', '#f59e0b', '#fb7185', '#fef08a', '#f97316', '#fcd34d', '#fda4af'];
+            let sparksHtml = '';
+            for (let i = 0; i < 8; i++) {
+                const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.32 - 0.16);
+                const radius = 24 + Math.random() * 18;
+                const sx = Math.round(Math.cos(angle) * radius) + 'px';
+                const sy = Math.round(Math.sin(angle) * radius) + 'px';
+                sparksHtml += `<span class="capture-spark" style="color:${sparkColors[i]};background:${sparkColors[i]};--sx:${sx};--sy:${sy};"></span>`;
+            }
+
+            fxWrap.innerHTML = `
+                <div class="capture-hit-flash"></div>
+                <div class="capture-ring-wave"></div>
+                <div class="capture-ring-wave-secondary"></div>
+                ${sparksHtml}
+            `;
+            layer.appendChild(fxWrap);
+            setTimeout(() => fxWrap.remove(), 580);
+        }
+
+        function spawnKingPromotionEffect(r, c) {
+            const layer = document.getElementById('anim-layer');
+            if (!layer) return;
+            const v = boardToVisual(r, c);
+            const wrap = document.createElement('div');
+            wrap.className = 'anim-piece-wrap';
+            wrap.style.left = '0';
+            wrap.style.top = '0';
+            wrap.style.transform = `translate3d(${v.vc * 100}%, ${v.vr * 100}%, 0)`;
+            wrap.innerHTML = `<div class="king-promo-halo"></div>`;
+            layer.appendChild(wrap);
+            setTimeout(() => wrap.remove(), 700);
+        }
+
+        function easeInOutQuint(t) {
+            return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+        }
+
+        function easeOutQuart(t) {
+            return 1 - Math.pow(1 - t, 4);
+        }
+
         function animateSingleStep(step) {
             return new Promise(resolve => {
                 const layer = document.getElementById('anim-layer');
-                if (!layer) { resolve(); return; }
+                const grid = document.getElementById('board-grid');
+                if (!layer || !grid) { resolve(); return; }
 
                 const start = boardToVisual(step.fromR, step.fromC);
                 const end = boardToVisual(step.toR, step.toC);
 
-                // Скрываем реальную шашку в начальной клетке на время полёта
-                const grid = document.getElementById('board-grid');
                 const startSqEl = grid.children[start.vr * 8 + start.vc];
                 const origPieceEl = startSqEl ? startSqEl.querySelector('.piece') : null;
                 if (origPieceEl) origPieceEl.style.opacity = '0';
 
-                // Эффект растворения сбитой шашки
-                if (step.isCapture && typeof step.capR === 'number') {
+                const dist = Math.hypot(end.vc - start.vc, end.vr - start.vr);
+                const isCapture = !!step.isCapture && typeof step.capR === 'number';
+
+                let hitProgress = 0.48;
+                if (isCapture) {
                     const capV = boardToVisual(step.capR, step.capC);
-                    const capSqEl = grid.children[capV.vr * 8 + capV.vc];
-                    const capPieceEl = capSqEl ? capSqEl.querySelector('.piece') : null;
-                    if (capPieceEl) {
-                        capPieceEl.style.animation = 'dissolvePiece 0.34s ease forwards';
+                    const capDist = Math.hypot(capV.vc - start.vc, capV.vr - start.vr);
+                    if (dist > 0.01) {
+                        hitProgress = Math.max(0.22, Math.min(0.78, capDist / dist));
                     }
-                    const ringWrap = document.createElement('div');
-                    ringWrap.className = 'anim-piece-wrap';
-                    ringWrap.style.left = `${capV.vc * 12.5}%`;
-                    ringWrap.style.top = `${capV.vr * 12.5}%`;
-                    ringWrap.innerHTML = `<div class="capture-ring-wave"></div>`;
-                    layer.appendChild(ringWrap);
-                    setTimeout(() => ringWrap.remove(), 380);
                 }
 
-                // Летящая шашка
                 const wrap = document.createElement('div');
                 wrap.className = 'anim-piece-wrap';
-                wrap.style.left = `${start.vc * 12.5}%`;
-                wrap.style.top = `${start.vr * 12.5}%`;
+                wrap.style.left = '0';
+                wrap.style.top = '0';
+                wrap.style.transform = `translate3d(${start.vc * 100}%, ${start.vr * 100}%, 0)`;
+
+                const shadow = document.createElement('div');
+                shadow.className = 'anim-piece-shadow';
+
+                const body = document.createElement('div');
+                body.className = 'anim-piece-body';
                 const pEl = document.createElement('div');
                 pEl.className = `piece ${step.pieceColor === 'w' ? 'piece-white' : 'piece-black'}`;
-                pEl.innerHTML = createPieceInnerHTML({ color: step.pieceColor, king: step.pieceKing });
-                wrap.appendChild(pEl);
+                const initialKing = step.pieceKing && !step.becomesKing;
+                pEl.innerHTML = createPieceInnerHTML({ color: step.pieceColor, king: initialKing });
+                body.appendChild(pEl);
+
+                wrap.appendChild(shadow);
+                wrap.appendChild(body);
                 layer.appendChild(wrap);
 
-                const duration = step.isCapture ? 290 : 210;
+                const duration = isCapture
+                    ? Math.min(480, Math.round(335 + Math.max(0, dist - 2) * 32))
+                    : Math.min(360, Math.round(215 + Math.max(0, dist - 1) * 26));
+                const maxLift = isCapture ? (25 + Math.min(12, dist * 2.2)) : (6 + Math.min(6, dist * 1.4));
+                const dirSign = Math.sign(end.vc - start.vc) || 1;
+
+                let hitTriggered = false;
+                let kingSwapped = false;
                 const t0 = performance.now();
 
                 function tick(now) {
                     const rawT = Math.min(1, (now - t0) / duration);
-                    const ease = 1 - Math.pow(1 - rawT, 3);
-                    const curCol = start.vc + (end.vc - start.vc) * ease;
-                    const curRow = start.vr + (end.vr - start.vr) * ease;
-                    const arc = step.isCapture ? Math.sin(rawT * Math.PI) : 0;
-                    const liftY = arc * -18;
-                    const scale = 1 + arc * 0.16;
+                    const moveEase = isCapture ? easeInOutQuint(rawT) : easeOutQuart(rawT);
 
-                    wrap.style.left = `${curCol * 12.5}%`;
-                    wrap.style.top = `${curRow * 12.5}%`;
-                    wrap.style.transform = `translateY(${liftY}px) scale(${scale})`;
+                    const curCol = start.vc + (end.vc - start.vc) * moveEase;
+                    const curRow = start.vr + (end.vr - start.vr) * moveEase;
+
+                    const arc = Math.sin(Math.pow(rawT, 0.92) * Math.PI);
+                    const liftY = arc * maxLift;
+                    const scale = 1 + arc * (isCapture ? 0.18 : 0.055);
+                    const tilt = isCapture ? Math.sin(rawT * Math.PI * 2) * 4.5 * dirSign : 0;
+
+                    wrap.style.transform = `translate3d(${curCol * 100}%, ${curRow * 100}%, 0)`;
+                    body.style.transform = `translate3d(0, ${-liftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+
+                    const shScale = 1 + arc * (isCapture ? 0.2 : 0.06);
+                    const shOpacity = Math.max(0.24, 0.72 - arc * 0.42);
+                    const shBlur = (2 + arc * 6).toFixed(1);
+                    shadow.style.transform = `translate3d(${(arc * 5).toFixed(1)}px, ${(arc * 9).toFixed(1)}px, 0) scale(${shScale.toFixed(3)})`;
+                    shadow.style.opacity = shOpacity.toFixed(2);
+                    shadow.style.filter = `blur(${shBlur}px)`;
+
+                    if (isCapture && !hitTriggered && moveEase >= hitProgress) {
+                        hitTriggered = true;
+                        spawnCaptureImpactEffects(step.capR, step.capC, step.dissolveOnHit !== false);
+                        if (step.playAudio) playSound('capture');
+                    }
+
+                    if (step.becomesKing && !kingSwapped && rawT >= 0.78) {
+                        kingSwapped = true;
+                        pEl.innerHTML = createPieceInnerHTML({ color: step.pieceColor, king: true });
+                    }
 
                     if (rawT < 1) {
                         requestAnimationFrame(tick);
                     } else {
                         wrap.remove();
+                        lastLandedSq = { r: step.toR, c: step.toC, at: Date.now() };
+                        if (step.playAudio) {
+                            if (step.becomesKing) playSound('king');
+                            else if (!isCapture) playSound('move');
+                        }
+                        if (step.becomesKing) {
+                            spawnKingPromotionEffect(step.toR, step.toC);
+                        }
                         resolve();
                     }
                 }
@@ -2322,7 +3737,6 @@
                 }
             }
 
-            // Выбор своей шашки (если не в середине серии)
             if (!activeChain) {
                 const p = state.board[r][c];
                 if (p && p.color === state.turn) {
@@ -2346,6 +3760,16 @@
             const wasKingInitially = activeChain ? activeChain.wasKingInitially : piece.king;
             const nextKing = piece.king || move.becomesKing;
 
+            let willContinueChain = false;
+            if (move.isCapture) {
+                const simB = cloneBoard(state.board);
+                simB[move.fromR][move.fromC] = null;
+                simB[move.toR][move.toC] = { color: piece.color, king: nextKing };
+                const nextSet = new Set(activeChain ? activeChain.captured : []);
+                nextSet.add(`${move.capR},${move.capC}`);
+                willContinueChain = getPieceCaptures(simB, move.toR, move.toC, nextSet, state.settings.mandatoryCapture).length > 0;
+            }
+
             await animateSingleStep({
                 fromR: move.fromR, fromC: move.fromC,
                 toR: move.toR, toC: move.toC,
@@ -2353,16 +3777,15 @@
                 capR: move.capR, capC: move.capC,
                 pieceColor: piece.color,
                 pieceKing: nextKing,
-                becomesKing: move.becomesKing
+                becomesKing: move.becomesKing,
+                dissolveOnHit: !willContinueChain,
+                playAudio: true
             });
 
             state.board[move.fromR][move.fromC] = null;
             piece.king = nextKing;
             state.board[move.toR][move.toC] = piece;
             state.lastMove = { fromR: move.fromR, fromC: move.fromC, toR: move.toR, toC: move.toC };
-
-            if (move.becomesKing) playSound('king');
-            else playSound(move.isCapture ? 'capture' : 'move');
 
             if (move.isCapture) {
                 if (!activeChain) {
@@ -2389,7 +3812,6 @@
                     return;
                 }
 
-                // Серия завершена: снимаем сбитые шашки
                 const capCount = activeChain.captured.size;
                 activeChain.captured.forEach(k => {
                     const [cr, cc] = k.split(',').map(Number);
@@ -2470,6 +3892,7 @@
                 state.winner = check.winner;
                 state.winReason = check.reason;
                 stopTurnTimer();
+                rememberOnlineOpponent();
                 playSound('win');
                 openGameOverModal();
                 if (check.winner !== 'draw') spawnVictoryConfetti();
@@ -2491,18 +3914,35 @@
         async function playRemoteValidatedMove(sim, steps) {
             isAnimating = true;
             let tempBoard = cloneBoard(state.board);
-            for (const step of sim.animSteps) {
-                await animateSingleStep(step);
+            animCapturedSet = new Set();
+
+            for (let i = 0; i < sim.animSteps.length; i++) {
+                const step = sim.animSteps[i];
+                const isLast = i === sim.animSteps.length - 1;
+
+                await animateSingleStep({
+                    ...step,
+                    dissolveOnHit: isLast,
+                    playAudio: true
+                });
+
                 const moving = { ...tempBoard[step.fromR][step.fromC] };
                 tempBoard[step.fromR][step.fromC] = null;
                 if (step.becomesKing) moving.king = true;
                 tempBoard[step.toR][step.toC] = moving;
+                if (step.isCapture && typeof step.capR === 'number') {
+                    animCapturedSet.add(`${step.capR},${step.capC}`);
+                }
                 state.board = cloneBoard(tempBoard);
                 state.lastMove = { fromR: step.fromR, fromC: step.fromC, toR: step.toR, toC: step.toC };
-                if (step.becomesKing) playSound('king');
-                else playSound(step.isCapture ? 'capture' : 'move');
                 renderBoard();
+
+                if (!isLast) {
+                    await new Promise(r => setTimeout(r, 85));
+                }
             }
+
+            animCapturedSet = null;
             state.board = sim.newBoard;
             state.lastMove = sim.lastMove;
             if (sim.isCapture) {
@@ -2589,11 +4029,11 @@
                     }
                 }
             }
-            // Поражение по времени
             const loser = state.turn;
             state.status = 'finished';
             state.winner = loser === 'w' ? 'b' : 'w';
             state.winReason = loser === 'w' ? 'У белых вышло время на ход' : 'У чёрных вышло время на ход';
+            rememberOnlineOpponent();
             saveLastGameToStorage();
             playSound('win');
             openGameOverModal();
@@ -2740,13 +4180,413 @@
         }
 
         // ============================================================
-        // 11. ОБРАБОТКА ВХОДЯЩИХ MQTT-СООБЩЕНИЙ
+        // 11. СКВОЗНАЯ МЕХАНИКА РЕВАНША (РАБОТАЕТ И ИЗ МЕНЮ, И ИЗ ИГРЫ)
+        // ============================================================
+        function getActiveIncomingRematchForCurrentOpponent() {
+            const oppColor = myColor === 'w' ? 'b' : 'w';
+            const oppCode = normalizeFriendCode(state.players[oppColor]?.friendCode || lastOnlineOpponent?.friendCode || '');
+            if (!oppCode) return incomingInvites.find(x => x.kind === 'rematch') || null;
+            return incomingInvites.find(x => x.kind === 'rematch' && x.fromCode === oppCode) || null;
+        }
+
+        function clearOutgoingRematchState(sendCancel = false) {
+            if (!outgoingRematch) return;
+            const prev = outgoingRematch;
+            if (prev.resendTimer) clearInterval(prev.resendTimer);
+            if (sendCancel && prev.opponentCode) {
+                sendToInbox(prev.opponentCode, {
+                    type: 'INVITE_CANCEL',
+                    id: prev.id,
+                    fromCode: myFriendCode
+                });
+            }
+            if (prev.topic && prev.topic !== currentTopic && mqttClient && mqttConnected) {
+                try { mqttClient.unsubscribe(prev.topic); } catch (e) {}
+            }
+            outgoingRematch = null;
+            syncRematchBannersInGame();
+            renderInvitesUI();
+        }
+
+        window.cancelOutgoingRematch = () => {
+            clearOutgoingRematchState(true);
+            showToast('Вызов на реванш отменён.');
+        };
+
+        function syncRematchBannersInGame() {
+            const inBox = document.getElementById('incoming-rematch-sidebar-box');
+            const inTxt = document.getElementById('incoming-rematch-sidebar-text');
+            const outBox = document.getElementById('outgoing-rematch-sidebar-box');
+            const goHint = document.getElementById('gameover-incoming-rematch-hint');
+            const btnRematch = document.getElementById('btn-rematch');
+            const remStatus = document.getElementById('rematch-status');
+
+            const inc = (gameMode === 'online') ? getActiveIncomingRematchForCurrentOpponent() : null;
+
+            if (inBox) {
+                if (inc && gameMode === 'online') {
+                    inTxt.textContent = `${inc.fromName} зовёт на реванш!`;
+                    inBox.classList.remove('hidden');
+                } else {
+                    inBox.classList.add('hidden');
+                }
+            }
+
+            if (outBox) {
+                outBox.classList.toggle('hidden', !outgoingRematch || gameMode !== 'online');
+            }
+
+            if (goHint) {
+                goHint.classList.toggle('hidden', !inc);
+            }
+            if (btnRematch) {
+                if (inc && gameMode === 'online') {
+                    btnRematch.textContent = 'Принять реванш';
+                } else if (outgoingRematch && gameMode === 'online') {
+                    btnRematch.textContent = 'Вызов отправлен (ждать)';
+                } else {
+                    btnRematch.textContent = 'Сыграть реванш';
+                }
+            }
+            if (remStatus) {
+                remStatus.classList.toggle('hidden', !(outgoingRematch && gameMode === 'online'));
+            }
+        }
+
+        window.acceptActiveSidebarRematch = () => {
+            const inc = getActiveIncomingRematchForCurrentOpponent();
+            if (inc) window.acceptIncomingGameInvite(inc.id);
+        };
+
+        window.declineActiveSidebarRematch = () => {
+            const inc = getActiveIncomingRematchForCurrentOpponent();
+            if (inc) window.declineIncomingInvite(inc.id);
+        };
+
+        function handleOutgoingRematchRoomMessage(msg) {
+            if (!outgoingRematch || msg.type !== 'JOIN') return;
+            const req = outgoingRematch;
+            if (req.resendTimer) clearInterval(req.resendTimer);
+            outgoingRematch = null;
+
+            if (currentTopic && currentTopic !== req.topic && mqttClient && mqttConnected) {
+                try { mqttClient.unsubscribe(currentTopic); } catch (e) {}
+            }
+            stopOnlineTimers();
+            stopTurnTimer();
+            stopAutoplay();
+            closeGameOverModal();
+            closeFriendsModal();
+
+            const initBoard = createInitialBoard();
+            const guestCode = normalizeFriendCode(msg.friendCode || msg.fromCode || req.opponentCode);
+            const friendMatch = friendsList.find(f => f.code === guestCode);
+            const myName = pickBestPlayerName(getPlayerName(), req.myName);
+            const guestName = pickBestPlayerName(msg.name, req.opponentName, friendMatch?.name, lastOnlineOpponent?.name, 'Партнёр');
+
+            // Помечаем эту комнату и очищаем возможные встречные инвайты от этого соперника
+            handledInviteRooms.add(String(req.roomCode).toUpperCase().slice(0, 5));
+            incomingInvites = incomingInvites.filter(x => !(x.kind === 'rematch' && (x.roomCode === req.roomCode || (guestCode && x.fromCode === guestCode))));
+            savePendingInvitesToStorage();
+
+            gameMode = 'online';
+            isHost = true;
+            roomCode = req.roomCode;
+            roomPin = '';
+            currentTopic = req.topic;
+            myColor = req.myColor;
+            boardFlipped = (myColor === 'b');
+            selectedSq = null;
+            activeChain = null;
+            lastPeerSeen = Date.now();
+            viewIndex = null;
+            hasNewLiveMove = false;
+
+            state = {
+                board: initBoard,
+                turn: 'w',
+                status: 'playing',
+                winner: null,
+                winReason: '',
+                captured: { w: 0, b: 0 },
+                moves: [],
+                snapshots: [createInitialSnapshot(initBoard)],
+                seq: 0,
+                lastMove: null,
+                players: {
+                    w: myColor === 'w'
+                        ? { id: sessionId, name: myName, friendCode: myFriendCode }
+                        : { id: msg.sender, name: guestName, friendCode: guestCode },
+                    b: myColor === 'b'
+                        ? { id: sessionId, name: myName, friendCode: myFriendCode }
+                        : { id: msg.sender, name: guestName, friendCode: guestCode }
+                },
+                drawOffer: null,
+                rematch: { w: false, b: false },
+                chat: [],
+                kingOnlyHalfMoves: 0,
+                positionCounts: { [getPositionKey(initBoard, 'w')]: 1 },
+                settings: {
+                    mandatoryCapture: req.settings?.mandatoryCapture !== false,
+                    turnSeconds: Number(req.settings?.turnSeconds) || 0,
+                    timeoutAction: req.settings?.timeoutAction || 'loss',
+                    hasPin: false
+                }
+            };
+
+            rememberOnlineOpponent();
+            enterOnlineUI(req.roomCode);
+            startOnlineTimers();
+            resetTurnTimer();
+            renderAll();
+            renderInvitesUI();
+
+            const syncPayload = { type: 'SYNC_STATE', state: getSyncableState() };
+            sendMqtt(syncPayload);
+            setTimeout(() => {
+                if (gameMode === 'online' && currentTopic === req.topic) {
+                    sendMqtt({ type: 'SYNC_STATE', state: getSyncableState() });
+                }
+            }, 350);
+            setTimeout(() => {
+                if (gameMode === 'online' && currentTopic === req.topic && state.seq === 0) {
+                    sendMqtt({ type: 'SYNC_STATE', state: getSyncableState() });
+                }
+            }, 950);
+
+            playSound('move');
+            showToast(`Реванш начался! Соперник: ${guestName}`, 'success');
+        }
+
+        window.requestRematch = async () => {
+            if (gameMode === 'local' || gameMode === 'bot') {
+                closeGameOverModal();
+                startLocalGame(gameMode, botDifficulty);
+                return;
+            }
+            if (gameMode !== 'online') return;
+
+            const existingIncoming = getActiveIncomingRematchForCurrentOpponent();
+            if (existingIncoming) {
+                window.acceptIncomingGameInvite(existingIncoming.id);
+                return;
+            }
+
+            if (outgoingRematch) {
+                showToast('Вызов на реванш уже отправлен и ждёт соперника в его меню.', 'info');
+                return;
+            }
+
+            rememberOnlineOpponent();
+            const oppColor = myColor === 'w' ? 'b' : 'w';
+            const opp = state.players[oppColor];
+            const oppCode = normalizeFriendCode(opp?.friendCode || lastOnlineOpponent?.friendCode || '');
+            const friendRec = friendsList.find(f => f.code === oppCode);
+            const oppName = pickBestPlayerName(opp?.name, lastOnlineOpponent?.name, friendRec?.name, 'Соперник');
+            const myResolvedName = pickBestPlayerName(getPlayerName(), state.players[myColor]?.name);
+
+            const newCode = generateRoomCode();
+            const newTopic = await computeRoomTopic(newCode, '');
+            const nextMyColor = myColor === 'w' ? 'b' : 'w';
+            const nextSettings = {
+                mandatoryCapture: state.settings.mandatoryCapture,
+                turnSeconds: state.settings.turnSeconds || 0,
+                timeoutAction: state.settings.timeoutAction || 'loss',
+                hasPin: false
+            };
+            const invId = 'rm_' + newCode + '_' + Date.now().toString(36);
+
+            if (mqttClient && mqttConnected) {
+                mqttClient.subscribe(newTopic, { qos: 0 });
+            } else if (window.mqtt) {
+                connectToBroker(activeBrokerKey, true);
+            }
+
+            const sendPayload = () => {
+                const payload = {
+                    type: 'REMATCH_INVITE',
+                    id: invId,
+                    fromCode: myFriendCode,
+                    fromName: myResolvedName,
+                    roomCode: newCode,
+                    settings: nextSettings,
+                    hostColor: nextMyColor
+                };
+                if (oppCode) sendToInbox(oppCode, payload);
+                if (currentTopic) sendMqtt(payload, currentTopic);
+            };
+
+            const startedAt = Date.now();
+            const resendTimer = setInterval(() => {
+                if (!outgoingRematch || outgoingRematch.id !== invId) {
+                    clearInterval(resendTimer);
+                    return;
+                }
+                if (Date.now() - startedAt > 3 * 60 * 1000) {
+                    clearOutgoingRematchState(true);
+                    return;
+                }
+                sendPayload();
+            }, 4000);
+
+            outgoingRematch = {
+                id: invId,
+                roomCode: newCode,
+                topic: newTopic,
+                myColor: nextMyColor,
+                myName: myResolvedName,
+                settings: nextSettings,
+                opponentCode: oppCode,
+                opponentName: oppName,
+                createdAt: startedAt,
+                resendTimer
+            };
+
+            sendPayload();
+            syncRematchBannersInGame();
+            renderInvitesUI();
+            showToast(`Вызов на реванш отправлен ${oppName}! Он висит у соперника в меню.`, 'success');
+        };
+
+        window.inviteFriendToGame = async (friendCode) => {
+            const norm = normalizeFriendCode(friendCode);
+            if (norm.length !== 6) return;
+            const friend = friendsList.find(f => f.code === norm);
+            const friendName = friend?.name || formatFriendCode(norm);
+
+            clearOutgoingRematchState(true);
+            stopOnlineTimers();
+            stopTurnTimer();
+            stopAutoplay();
+            closeGameOverModal();
+            if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
+
+            const name = getPlayerName();
+            const chosenColor = hostColorChoice === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : hostColorChoice;
+            const code = generateRoomCode();
+            const initBoard = createInitialBoard();
+
+            gameMode = 'online';
+            isHost = true;
+            roomCode = code;
+            roomPin = '';
+            myColor = chosenColor;
+            boardFlipped = (myColor === 'b');
+            selectedSq = null;
+            activeChain = null;
+            lastPeerSeen = 0;
+            viewIndex = null;
+            hasNewLiveMove = false;
+
+            const gameSettings = {
+                mandatoryCapture: selectedMandatoryCapture,
+                turnSeconds: getConfiguredTurnSeconds(),
+                timeoutAction: selectedTimeoutAction,
+                hasPin: false
+            };
+
+            state = {
+                board: initBoard,
+                turn: 'w',
+                status: 'waiting',
+                winner: null,
+                winReason: '',
+                captured: { w: 0, b: 0 },
+                moves: [],
+                snapshots: [createInitialSnapshot(initBoard)],
+                seq: 0,
+                lastMove: null,
+                players: {
+                    w: chosenColor === 'w' ? { id: sessionId, name, friendCode: myFriendCode } : null,
+                    b: chosenColor === 'b' ? { id: sessionId, name, friendCode: myFriendCode } : null
+                },
+                drawOffer: null,
+                rematch: { w: false, b: false },
+                chat: [],
+                kingOnlyHalfMoves: 0,
+                positionCounts: { [getPositionKey(initBoard, 'w')]: 1 },
+                settings: gameSettings
+            };
+
+            const topic = await computeRoomTopic(code, '');
+            if (currentTopic && mqttClient && mqttConnected) { try { mqttClient.unsubscribe(currentTopic); } catch (e) {} }
+            currentTopic = topic;
+            if (mqttClient && mqttConnected) mqttClient.subscribe(currentTopic, { qos: 0 });
+            else if (window.mqtt) connectToBroker(activeBrokerKey, true);
+
+            const invId = 'gi_' + code + '_' + Date.now().toString(36);
+            const sendInvite = () => {
+                sendToInbox(norm, {
+                    type: 'GAME_INVITE',
+                    id: invId,
+                    fromCode: myFriendCode,
+                    fromName: name,
+                    roomCode: code,
+                    settings: gameSettings,
+                    hostColor: chosenColor
+                });
+            };
+            sendInvite();
+            const sentAt = Date.now();
+            pendingInviteResendTimer = setInterval(() => {
+                if (gameMode !== 'online' || roomCode !== code || state.status !== 'waiting' || Date.now() - sentAt > 120000) {
+                    clearInterval(pendingInviteResendTimer);
+                    pendingInviteResendTimer = null;
+                    return;
+                }
+                sendInvite();
+            }, 4000);
+
+            enterOnlineUI(code);
+            startOnlineTimers();
+            renderAll();
+            showToast(`Приглашение отправлено ${friendName}! Ожидаем в комнате ${code}.`, 'success');
+        };
+
+        window.acceptIncomingGameInvite = async (inviteId) => {
+            const inv = incomingInvites.find(x => x.id === inviteId);
+            if (!inv || !inv.roomCode) {
+                showToast('Приглашение устарело.', 'info');
+                return;
+            }
+            handledInviteIds.add(inv.id);
+            handledInviteRooms.add(String(inv.roomCode).toUpperCase().slice(0, 5));
+            removeIncomingInviteById(inviteId);
+            clearOutgoingRematchState(true);
+            closeGameOverModal();
+            closeFriendsModal();
+
+            await joinRoomDirectly(inv.roomCode, '', {
+                expectedSettings: inv.settings,
+                expectedHostColor: inv.hostColor,
+                hostName: inv.fromName,
+                hostCode: inv.fromCode
+            });
+            showToast(`Подключаемся к партии с ${inv.fromName}...`, 'info');
+        };
+
+        // ============================================================
+        // 12. ОБРАБОТКА ВХОДЯЩИХ MQTT-СООБЩЕНИЙ ИГРОВОЙ КОМНАТЫ
         // ============================================================
         function handleIncomingMqtt(msg) {
             if (gameMode !== 'online') return;
             lastPeerSeen = Date.now();
 
-            // Room Lock: если оба игрока уже заняты, игнорируем посторонних
+            if (msg.type === 'REMATCH_INVITE') {
+                if (msg.roomCode) {
+                    addIncomingInvite({
+                        id: msg.id || ('rm_' + msg.roomCode),
+                        kind: 'rematch',
+                        fromCode: normalizeFriendCode(msg.fromCode || ''),
+                        fromName: String(msg.fromName || 'Соперник').slice(0, 20),
+                        roomCode: String(msg.roomCode).toUpperCase().slice(0, 5),
+                        settings: msg.settings || state.settings,
+                        hostColor: msg.hostColor || 'w'
+                    });
+                }
+                return;
+            }
+
             const knownIds = [state.players.w?.id, state.players.b?.id].filter(Boolean);
             if (knownIds.length === 2 && !knownIds.includes(msg.sender)) return;
 
@@ -2755,14 +4595,30 @@
                     break;
                 case 'JOIN':
                     if (isHost && state.status === 'waiting') {
+                        if (pendingInviteResendTimer) {
+                            clearInterval(pendingInviteResendTimer);
+                            pendingInviteResendTimer = null;
+                        }
                         const guestColor = myColor === 'w' ? 'b' : 'w';
-                        state.players[guestColor] = { id: msg.sender, name: (msg.name || 'Партнёр').slice(0, 20) };
+                        const guestCode = normalizeFriendCode(msg.friendCode || msg.fromCode || '');
+                        const friendRec = guestCode ? friendsList.find(f => f.code === guestCode) : null;
+                        state.players[guestColor] = {
+                            id: msg.sender,
+                            name: pickBestPlayerName(msg.name, friendRec?.name, 'Партнёр'),
+                            friendCode: guestCode
+                        };
                         state.status = 'playing';
+                        rememberOnlineOpponent();
                         resetTurnTimer();
                         renderAll();
                         sendMqtt({ type: 'SYNC_STATE', state: getSyncableState() });
                         showToast(`${state.players[guestColor].name} присоединился к партии!`, 'success');
                         playSound('move');
+                    } else if (isHost && state.status === 'playing') {
+                        const guestColor = myColor === 'w' ? 'b' : 'w';
+                        if (state.players[guestColor]?.id === msg.sender) {
+                            sendMqtt({ type: 'SYNC_STATE', state: getSyncableState() });
+                        }
                     }
                     break;
                 case 'SYNC_REQ':
@@ -2770,11 +4626,24 @@
                     break;
                 case 'SYNC_STATE':
                     if (!isHost && msg.state) {
+                        if (joinRetryTimer) {
+                            clearInterval(joinRetryTimer);
+                            joinRetryTimer = null;
+                        }
                         const remote = msg.state;
+                        if (state.status === 'playing' && remote.status === 'playing' && state.seq === remote.seq && state.players.w?.id && state.players.b?.id) {
+                            return;
+                        }
                         if (remote.players?.w?.id === sessionId) myColor = 'w';
                         else if (remote.players?.b?.id === sessionId) myColor = 'b';
+                        else if (remote.players?.w?.friendCode && normalizeFriendCode(remote.players.w.friendCode) === myFriendCode) myColor = 'w';
+                        else if (remote.players?.b?.friendCode && normalizeFriendCode(remote.players.b.friendCode) === myFriendCode) myColor = 'b';
                         boardFlipped = (myColor === 'b');
                         applyRemoteState(remote);
+                        rememberOnlineOpponent();
+                        if (state.seq === 0 && state.status === 'playing') {
+                            playSound('move');
+                        }
                     }
                     break;
                 case 'MOVE': {
@@ -2803,7 +4672,7 @@
                 }
                 case 'CHAT':
                     if (typeof msg.text === 'string' && msg.text.trim()) {
-                        state.chat.push({ name: (msg.name || 'Партнёр').slice(0, 20), text: msg.text.slice(0, 240), mine: false });
+                        state.chat.push({ name: String(msg.name || 'Партнёр').slice(0, 20), text: msg.text.slice(0, 240), mine: false });
                         if (activeSideTab !== 'chat') document.getElementById('chat-unread-dot').classList.remove('hidden');
                         renderChat();
                     }
@@ -2824,6 +4693,7 @@
                         state.winReason = 'Ничья по соглашению';
                         state.drawOffer = null;
                         stopTurnTimer();
+                        rememberOnlineOpponent();
                         saveLastGameToStorage();
                         playSound('win');
                         openGameOverModal();
@@ -2841,6 +4711,7 @@
                         state.winReason = loser === 'w' ? 'Белые сдались' : 'Чёрные сдались';
                         state.drawOffer = null;
                         stopTurnTimer();
+                        rememberOnlineOpponent();
                         saveLastGameToStorage();
                         playSound('win');
                         openGameOverModal();
@@ -2854,28 +4725,12 @@
                         state.winner = msg.loser === 'w' ? 'b' : 'w';
                         state.winReason = msg.loser === 'w' ? 'У белых вышло время на ход' : 'У чёрных вышло время на ход';
                         stopTurnTimer();
+                        rememberOnlineOpponent();
                         saveLastGameToStorage();
                         playSound('win');
                         openGameOverModal();
                         spawnVictoryConfetti();
                         renderAll();
-                    }
-                    break;
-                case 'REMATCH_REQ': {
-                    const senderCol = state.players.w?.id === msg.sender ? 'w' : 'b';
-                    state.rematch[senderCol] = true;
-                    if (state.rematch.w && state.rematch.b) {
-                        if (isHost) startOnlineRematchAsHost();
-                    } else {
-                        showToast('Соперник предлагает реванш!');
-                    }
-                    break;
-                }
-                case 'REMATCH_ACCEPT':
-                    if (!isHost && msg.state) {
-                        closeGameOverModal();
-                        applyRemoteState(msg.state);
-                        playSound('move');
                     }
                     break;
             }
@@ -2906,7 +4761,26 @@
                 : [createInitialSnapshot(state.board)];
             state.seq = remote.seq || 0;
             state.lastMove = remote.lastMove || null;
-            state.players = remote.players || { w: null, b: null };
+            const prevPlayers = state.players || { w: null, b: null };
+            const incomingPlayers = remote.players || { w: null, b: null };
+            const mergedPlayers = { w: null, b: null };
+            ['w', 'b'].forEach(col => {
+                const inc = incomingPlayers[col];
+                const prev = prevPlayers[col];
+                if (inc) {
+                    const fCode = normalizeFriendCode(inc.friendCode || prev?.friendCode || '');
+                    const friendRec = fCode ? friendsList.find(f => f.code === fCode) : null;
+                    const selfFallback = (col === myColor) ? getPlayerName() : '';
+                    mergedPlayers[col] = {
+                        ...inc,
+                        friendCode: fCode || inc.friendCode || '',
+                        name: pickBestPlayerName(inc.name, prev?.name, friendRec?.name, selfFallback)
+                    };
+                } else if (prev) {
+                    mergedPlayers[col] = { ...prev };
+                }
+            });
+            state.players = mergedPlayers;
             state.drawOffer = remote.drawOffer || null;
             state.rematch = remote.rematch || { w: false, b: false };
             state.kingOnlyHalfMoves = remote.kingOnlyHalfMoves || 0;
@@ -2919,26 +4793,8 @@
             renderAll();
         }
 
-        function startOnlineRematchAsHost() {
-            const initBoard = createInitialBoard();
-            state.board = initBoard; state.turn = 'w'; state.status = 'playing';
-            state.winner = null; state.winReason = '';
-            state.captured = { w: 0, b: 0 }; state.moves = [];
-            state.snapshots = [createInitialSnapshot(initBoard)];
-            state.seq = 0; state.lastMove = null; state.drawOffer = null;
-            state.rematch = { w: false, b: false }; state.kingOnlyHalfMoves = 0;
-            state.positionCounts = { [getPositionKey(initBoard, 'w')]: 1 };
-            selectedSq = null; activeChain = null; viewIndex = null; hasNewLiveMove = false;
-            stopAutoplay();
-            closeGameOverModal();
-            resetTurnTimer();
-            renderAll();
-            sendMqtt({ type: 'REMATCH_ACCEPT', state: getSyncableState() });
-            playSound('move');
-        }
-
         // ============================================================
-        // 12. СОЗДАНИЕ / ВХОД В КОМНАТУ И ЛОКАЛЬНЫЕ РЕЖИМЫ
+        // 13. СОЗДАНИЕ / ВХОД В КОМНАТУ И ЛОКАЛЬНЫЕ РЕЖИМЫ
         // ============================================================
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2955,6 +4811,12 @@
                 showToast('Введите PIN-код из 4 цифр.', 'error');
                 return;
             }
+            clearOutgoingRematchState(true);
+            stopOnlineTimers();
+            stopTurnTimer();
+            stopAutoplay();
+            if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
+
             const chosenColor = hostColorChoice === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : hostColorChoice;
             const code = generateRoomCode();
             const initBoard = createInitialBoard();
@@ -2962,15 +4824,15 @@
             gameMode = 'online'; isHost = true; roomCode = code; roomPin = pinVal;
             myColor = chosenColor; boardFlipped = (myColor === 'b');
             selectedSq = null; activeChain = null; lastPeerSeen = 0;
-            viewIndex = null; hasNewLiveMove = false; stopAutoplay();
+            viewIndex = null; hasNewLiveMove = false;
 
             state = {
                 board: initBoard, turn: 'w', status: 'waiting',
                 winner: null, winReason: '', captured: { w: 0, b: 0 },
                 moves: [], snapshots: [createInitialSnapshot(initBoard)], seq: 0, lastMove: null,
                 players: {
-                    w: chosenColor === 'w' ? { id: sessionId, name } : null,
-                    b: chosenColor === 'b' ? { id: sessionId, name } : null
+                    w: chosenColor === 'w' ? { id: sessionId, name, friendCode: myFriendCode } : null,
+                    b: chosenColor === 'b' ? { id: sessionId, name, friendCode: myFriendCode } : null
                 },
                 drawOffer: null, rematch: { w: false, b: false }, chat: [],
                 kingOnlyHalfMoves: 0,
@@ -2995,6 +4857,101 @@
             showToast(`Комната ${code} создана! Отправьте код партнёру.`, 'success');
         };
 
+        async function joinRoomDirectly(rawCode, pinVal = '', opts = {}) {
+            stopOnlineTimers();
+            stopTurnTimer();
+            stopAutoplay();
+            if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
+
+            const initBoard = createInitialBoard();
+            gameMode = 'online';
+            isHost = false;
+            roomCode = rawCode;
+            roomPin = pinVal;
+            myColor = opts.expectedHostColor === 'b' ? 'w' : 'b';
+            boardFlipped = (myColor === 'b');
+            selectedSq = null;
+            activeChain = null;
+            lastPeerSeen = 0;
+            viewIndex = null;
+            hasNewLiveMove = false;
+
+            state = {
+                board: initBoard,
+                turn: 'w',
+                status: 'waiting',
+                winner: null,
+                winReason: '',
+                captured: { w: 0, b: 0 },
+                moves: [],
+                snapshots: [createInitialSnapshot(initBoard)],
+                seq: 0,
+                lastMove: null,
+                players: (() => {
+                    const p = { w: null, b: null };
+                    const hostCol = myColor === 'w' ? 'b' : 'w';
+                    const hostCode = normalizeFriendCode(opts.hostCode || '');
+                    const friendRec = hostCode ? friendsList.find(f => f.code === hostCode) : null;
+                    const resolvedHostName = opts.hostName || friendRec?.name || '';
+                    p[myColor] = { id: sessionId, name: getPlayerName(), friendCode: myFriendCode };
+                    if (resolvedHostName) {
+                        p[hostCol] = {
+                            id: null,
+                            name: String(resolvedHostName).slice(0, 20),
+                            friendCode: hostCode
+                        };
+                    }
+                    return p;
+                })(),
+                drawOffer: null,
+                rematch: { w: false, b: false },
+                chat: [],
+                kingOnlyHalfMoves: 0,
+                positionCounts: {},
+                settings: opts.expectedSettings
+                    ? { ...opts.expectedSettings, hasPin: !!pinVal }
+                    : { mandatoryCapture: true, turnSeconds: 0, timeoutAction: 'loss', hasPin: !!pinVal }
+            };
+
+            const topic = await computeRoomTopic(rawCode, pinVal);
+            if (currentTopic && mqttClient && mqttConnected) { try { mqttClient.unsubscribe(currentTopic); } catch (e) {} }
+            currentTopic = topic;
+
+            const sendJoin = () => {
+                if (gameMode === 'online' && !isHost && state.status === 'waiting' && currentTopic === topic) {
+                    sendMqtt({ type: 'JOIN', name: getPlayerName(), friendCode: myFriendCode });
+                }
+            };
+
+            if (mqttClient && mqttConnected) {
+                mqttClient.subscribe(currentTopic, { qos: 0 });
+                setTimeout(sendJoin, 220);
+            } else if (window.mqtt) {
+                connectToBroker(activeBrokerKey, true);
+            }
+
+            let attempts = 0;
+            joinRetryTimer = setInterval(() => {
+                if (gameMode !== 'online' || isHost || state.status !== 'waiting' || currentTopic !== topic) {
+                    clearInterval(joinRetryTimer);
+                    joinRetryTimer = null;
+                    return;
+                }
+                attempts++;
+                if (attempts > 16) {
+                    clearInterval(joinRetryTimer);
+                    joinRetryTimer = null;
+                    showToast('Хост не отвечает. Возможно, комната уже закрыта.', 'error');
+                    return;
+                }
+                sendJoin();
+            }, 1250);
+
+            enterOnlineUI(rawCode);
+            startOnlineTimers();
+            renderAll();
+        }
+
         window.joinOnlineRoom = async () => {
             const raw = (document.getElementById('join-room-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
             if (raw.length !== 5) {
@@ -3002,37 +4959,8 @@
                 return;
             }
             const pinVal = (document.getElementById('join-room-pin').value || '').trim();
-            const initBoard = createInitialBoard();
-
-            gameMode = 'online'; isHost = false; roomCode = raw; roomPin = pinVal;
-            myColor = 'b'; boardFlipped = true;
-            selectedSq = null; activeChain = null; lastPeerSeen = 0;
-            viewIndex = null; hasNewLiveMove = false; stopAutoplay();
-
-            state = {
-                board: initBoard, turn: 'w', status: 'waiting',
-                winner: null, winReason: '', captured: { w: 0, b: 0 },
-                moves: [], snapshots: [createInitialSnapshot(initBoard)], seq: 0, lastMove: null,
-                players: { w: null, b: null },
-                drawOffer: null, rematch: { w: false, b: false }, chat: [],
-                kingOnlyHalfMoves: 0, positionCounts: {},
-                settings: { mandatoryCapture: true, turnSeconds: 0, timeoutAction: 'loss', hasPin: !!pinVal }
-            };
-
-            const topic = await computeRoomTopic(raw, pinVal);
-            if (currentTopic && mqttClient && mqttConnected) { try { mqttClient.unsubscribe(currentTopic); } catch (e) {} }
-            currentTopic = topic;
-
-            if (mqttClient && mqttConnected) {
-                mqttClient.subscribe(currentTopic, { qos: 0 });
-                setTimeout(() => sendMqtt({ type: 'JOIN', name: getPlayerName() }), 250);
-            } else if (window.mqtt) {
-                connectToBroker(activeBrokerKey, true);
-            }
-
-            enterOnlineUI(raw);
-            startOnlineTimers();
-            renderAll();
+            clearOutgoingRematchState(true);
+            await joinRoomDirectly(raw, pinVal);
         };
 
         function showGameScreen() {
@@ -3051,7 +4979,6 @@
             document.getElementById('sticker-bar-container').classList.toggle('hidden', isReview);
             document.getElementById('sidebar-tabs-wrap').classList.toggle('hidden', isReview);
 
-            // Навигация Chess.com: 4 кнопки в живой игре, 5 кнопок (с Play/Pause) в разборе
             const navGrid = document.getElementById('nav-bar-grid');
             const playBtn = document.getElementById('nav-btn-play');
             if (isReview) {
@@ -3084,7 +5011,9 @@
         }
 
         window.startLocalGame = (mode, diff = 'medium') => {
+            clearOutgoingRematchState(true);
             stopOnlineTimers(); stopTurnTimer(); stopAutoplay();
+            if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
             if (currentTopic && mqttClient && mqttConnected) { try { mqttClient.unsubscribe(currentTopic); } catch (e) {} }
             currentTopic = null; gameMode = mode; botDifficulty = diff;
             isHost = false; roomCode = null; myColor = 'w'; boardFlipped = false;
@@ -3176,6 +5105,7 @@
                 state.winner = 'draw';
                 state.winReason = 'Ничья по соглашению';
                 stopTurnTimer();
+                rememberOnlineOpponent();
                 saveLastGameToStorage();
                 playSound('win');
                 openGameOverModal();
@@ -3191,6 +5121,7 @@
                 state.winner = loser === 'w' ? 'b' : 'w';
                 state.winReason = loser === 'w' ? 'Белые сдались' : 'Чёрные сдались';
                 stopTurnTimer();
+                rememberOnlineOpponent();
                 saveLastGameToStorage();
                 if (gameMode === 'online') sendMqtt({ type: 'RESIGN' });
                 playSound('win');
@@ -3199,20 +5130,8 @@
             });
         };
 
-        window.requestRematch = () => {
-            if (gameMode === 'online') {
-                state.rematch[myColor] = true;
-                sendMqtt({ type: 'REMATCH_REQ' });
-                document.getElementById('rematch-status').classList.remove('hidden');
-                if (state.rematch.w && state.rematch.b && isHost) startOnlineRematchAsHost();
-            } else if (gameMode === 'local' || gameMode === 'bot') {
-                closeGameOverModal();
-                startLocalGame(gameMode, botDifficulty);
-            }
-        };
-
         // ============================================================
-        // 13. НАВИГАЦИЯ ПО ХОДАМ (CHESS.COM) И «ПОСЛЕДНЯЯ ПАРТИЯ»
+        // 14. НАВИГАЦИЯ ПО ХОДАМ (CHESS.COM) И «ПОСЛЕДНЯЯ ПАРТИЯ»
         // ============================================================
         function stopAutoplay() {
             if (autoplayTimer) { clearInterval(autoplayTimer); autoplayTimer = null; }
@@ -3452,8 +5371,51 @@
         };
 
         // ============================================================
-        // 14. ОТРИСОВКА ДОСКИ, ЧАТА И ИСТОРИИ
+        // 15. ОТРИСОВКА ДОСКИ, ДРУЗЕЙ В ПАРТИИ, ЧАТА И ИСТОРИИ
         // ============================================================
+        function updateOpponentFriendButtons() {
+            const topBtn = document.getElementById('btn-add-opponent-friend');
+            const topLbl = document.getElementById('btn-add-opponent-friend-label');
+            const botBtn = document.getElementById('btn-add-opponent-friend-bottom');
+            const botLbl = document.getElementById('btn-add-opponent-friend-bottom-label');
+            const goBtn = document.getElementById('btn-gameover-add-friend');
+
+            const oppColor = myColor === 'w' ? 'b' : 'w';
+            const topColor = boardFlipped ? 'w' : 'b';
+            const botColor = boardFlipped ? 'b' : 'w';
+            const opp = state.players[oppColor];
+            const oppCode = normalizeFriendCode(opp?.friendCode || '');
+            const validOnlineOpp = gameMode === 'online' && oppCode.length === 6 && oppCode !== myFriendCode;
+            const alreadyFriend = validOnlineOpp && isFriend(oppCode);
+
+            const applyBtn = (btn, lbl, shouldShow) => {
+                if (!btn || !lbl) return;
+                if (shouldShow) {
+                    if (alreadyFriend) {
+                        lbl.textContent = 'Друг';
+                        btn.className = 'inline-flex px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10.5px] font-bold transition items-center gap-1 shrink-0';
+                    } else {
+                        lbl.textContent = 'В друзья';
+                        btn.className = 'inline-flex px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-[10.5px] font-bold transition items-center gap-1 shrink-0';
+                    }
+                } else {
+                    btn.className = 'hidden px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-[10.5px] font-bold transition items-center gap-1 shrink-0';
+                }
+            };
+
+            applyBtn(topBtn, topLbl, validOnlineOpp && topColor === oppColor);
+            applyBtn(botBtn, botLbl, validOnlineOpp && botColor === oppColor);
+
+            if (goBtn) {
+                if (validOnlineOpp && !alreadyFriend) {
+                    goBtn.textContent = `+ Добавить ${opp.name || 'соперника'} в друзья`;
+                    goBtn.classList.remove('hidden');
+                } else {
+                    goBtn.classList.add('hidden');
+                }
+            }
+        }
+
         function renderAll() {
             renderCoords();
             renderBoard();
@@ -3461,6 +5423,8 @@
             renderMoveHistory();
             renderChat();
             updateNavButtonsUI();
+            syncRematchBannersInGame();
+            updateOpponentFriendButtons();
         }
 
         function renderCoords() {
@@ -3511,6 +5475,8 @@
             shell.classList.toggle('my-turn-glow', isMyTurnNow);
             shell.classList.toggle('viewing-history-dim', viewingOld);
 
+            const showLanding = lastLandedSq && (Date.now() - lastLandedSq.at < 260) && !viewingOld;
+
             for (let vr = 0; vr < 8; vr++) {
                 for (let vc = 0; vc < 8; vc++) {
                     const r = boardFlipped ? 7 - vr : vr;
@@ -3531,13 +5497,22 @@
                         const pEl = document.createElement('div');
                         pEl.className = `piece ${piece.color === 'w' ? 'piece-white' : 'piece-black'}`;
 
+                        if (showLanding && lastLandedSq.r === r && lastLandedSq.c === c) {
+                            pEl.classList.add('piece-landed');
+                        }
+
                         if (canMove && selectedSq && selectedSq.r === r && selectedSq.c === c) {
                             pEl.classList.add('piece-selected');
                         } else if (captureSources.has(`${r},${c}`)) {
                             pEl.classList.add('piece-must-capture');
                         }
 
-                        if (!viewingOld && activeChain && activeChain.captured.has(`${r},${c}`)) {
+                        const isDeadInChain = !viewingOld && (
+                            (activeChain && activeChain.captured.has(`${r},${c}`)) ||
+                            (animCapturedSet && animCapturedSet.has(`${r},${c}`))
+                        );
+
+                        if (isDeadInChain) {
                             pEl.classList.add('piece-turkish-dead');
                             pEl.innerHTML = `<span class="text-rose-500 font-black text-xl drop-shadow">✕</span>`;
                         } else if (piece.king) {
@@ -3610,6 +5585,8 @@
             } else {
                 statusEl.textContent = 'Партия завершена';
             }
+
+            updateOpponentFriendButtons();
         }
 
         function renderMoveHistory() {
@@ -3713,7 +5690,8 @@
             else if (state.winner === 'w') title.textContent = 'Победа белых!';
             else title.textContent = 'Победа чёрных!';
             reason.textContent = state.winReason || '';
-            document.getElementById('rematch-status').classList.add('hidden');
+            syncRematchBannersInGame();
+            updateOpponentFriendButtons();
             document.getElementById('gameover-modal').classList.remove('hidden');
         }
 
@@ -3738,15 +5716,22 @@
             if (document.getElementById('game-view').classList.contains('hidden')) return;
             const doExit = () => {
                 stopOnlineTimers(); stopTurnTimer(); stopAutoplay(); closeGameOverModal();
-                if (currentTopic && mqttClient && mqttConnected) { try { mqttClient.unsubscribe(currentTopic); } catch (e) {} }
+                if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
+                if (currentTopic && mqttClient && mqttConnected) {
+                    if (!outgoingRematch || outgoingRematch.topic !== currentTopic) {
+                        try { mqttClient.unsubscribe(currentTopic); } catch (e) {}
+                    }
+                }
                 currentTopic = null; gameMode = null; roomCode = null; viewIndex = null; hasNewLiveMove = false;
                 document.body.classList.remove('in-game-mode');
                 document.getElementById('game-view').classList.add('hidden');
                 document.getElementById('lobby-view').classList.remove('hidden');
                 document.getElementById('btn-back-lobby').classList.add('hidden');
                 renderLobbyLastGameCard();
+                renderInvitesUI();
+                renderFriendsUI();
             };
-            if (gameMode === 'review' || state.status === 'finished') { doExit(); return; }
+            if (gameMode === 'review' || state.status === 'finished' || state.status === 'waiting') { doExit(); return; }
             openConfirmModal('Выйти в меню?', 'Текущая партия будет закрыта.', doExit);
         };
 
@@ -3759,6 +5744,13 @@
                     if (clean.length === 5) {
                         document.getElementById('join-room-code').value = clean;
                         showToast(`Код комнаты ${clean} подставлен из ссылки.`, 'info');
+                    }
+                }
+                const f = params.get('friend');
+                if (f) {
+                    const cleanF = normalizeFriendCode(f);
+                    if (cleanF.length === 6 && cleanF !== myFriendCode) {
+                        document.getElementById('add-friend-code-input').value = formatFriendCode(cleanF);
                     }
                 }
             } catch (e) {}
@@ -3778,19 +5770,36 @@
 
         // Инициализация
         window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('my-friend-code').textContent = formatFriendCode(myFriendCode);
+            loadFriendsFromStorage();
+            loadPendingInvitesFromStorage();
             renderMiniBoardPreviews();
             initStickerUIs();
             renderLobbyLastGameCard();
+            renderFriendsUI();
+            renderInvitesUI();
             checkUrlParams();
 
             try {
+                const nameInput = document.getElementById('player-name');
                 const savedName = localStorage.getItem('ru_checkers_name');
-                if (savedName) document.getElementById('player-name').value = savedName;
+                if (savedName && nameInput) nameInput.value = savedName;
+                if (nameInput) {
+                    nameInput.addEventListener('input', () => {
+                        const v = (nameInput.value || '').trim();
+                        try {
+                            if (v) localStorage.setItem('ru_checkers_name', v);
+                        } catch (e) {}
+                    });
+                }
                 const savedSkin = localStorage.getItem('ru_checkers_skin');
                 if (savedSkin) setBoardSkin(savedSkin);
             } catch (e) {}
 
-            loadMqttScript(() => { connectToBroker('E', true); });
+            loadMqttScript(() => {
+                connectToBroker('E', true);
+                startFriendsPresenceLoop();
+            });
         });
     })();
     </script>
