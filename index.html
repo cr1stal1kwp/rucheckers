@@ -733,15 +733,14 @@
                 <span id="header-friends-badge" class="hidden min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center leading-none shadow">0</span>
             </button>
 
-            <!-- Красивая кнопка «История игр» -->
-            <button id="btn-header-history" onclick="openGameHistoryModal()" class="btn-history-header relative px-2.5 sm:px-3 py-1.5 rounded-xl text-amber-100 text-xs font-semibold flex items-center gap-1.5" title="История партий — разбор и продолжение с любого хода">
+            <!-- Кнопка «История игр» -->
+            <button id="btn-header-history" onclick="openGameHistoryModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-950/75 hover:bg-stone-900 border border-amber-200/15 hover:border-amber-300/35 text-amber-100 transition text-xs font-semibold flex items-center gap-1.5" title="История игр">
                 <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                     <path d="M3 3v5h5"/>
                     <polyline points="12 7 12 12 15.5 14"/>
                 </svg>
                 <span class="hidden sm:inline">История игр</span>
-                <span id="header-history-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500/25 border border-amber-300/45 text-amber-200 text-[10px] font-extrabold flex items-center justify-center leading-none">0</span>
             </button>
 
             <!-- Кнопка звука -->
@@ -1074,8 +1073,8 @@
 
             <!-- ЛЕВАЯ ПАНЕЛЬ (316px на десктопе) -->
             <aside class="game-sidebar club-card rounded-2xl p-3 flex flex-col gap-2.5 relative">
-                <!-- Верхняя полоса: код комнаты, ссылка, правило, темы -->
-                <div class="flex items-center justify-between gap-1.5 pb-2 border-b border-amber-200/10">
+                <!-- Верхняя полоса: код комнаты, ссылка, правило, цвета стрелок и темы -->
+                <div class="flex items-center justify-between gap-1.5 flex-wrap pb-2 border-b border-amber-200/10">
                     <div class="flex items-center gap-1.5 min-w-0">
                         <button id="room-code-chip" onclick="copyRoomCode()" class="hidden px-2 py-1 rounded-lg bg-stone-950/85 hover:bg-stone-900 border border-amber-400/35 font-mono text-xs font-extrabold tracking-widest text-amber-300 transition" title="Скопировать код комнаты">
                             -----
@@ -1091,11 +1090,24 @@
                         </span>
                     </div>
 
-                    <!-- 3 мини-свотча тем -->
-                    <div class="flex items-center gap-1.5 shrink-0" title="Стиль доски">
-                        <button type="button" onclick="setBoardSkin('walnut')" data-swatch="walnut" class="w-5 h-5 rounded-full border-2 border-amber-400 transition hover:scale-110" style="background: linear-gradient(135deg, #f0dec2 48%, #74462a 52%);" title="Орех"></button>
-                        <button type="button" onclick="setBoardSkin('marble')" data-swatch="marble" class="w-5 h-5 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #e8e6e1 48%, #333b48 52%);" title="Мрамор"></button>
-                        <button type="button" onclick="setBoardSkin('emerald')" data-swatch="emerald" class="w-5 h-5 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #f2ebd9 48%, #1d5740 52%);" title="Изумруд"></button>
+                    <div class="flex items-center gap-2 shrink-0 ml-auto">
+                        <!-- Цвета стрелок (ПКМ) -->
+                        <div class="flex items-center gap-1" title="Цвет стрелок (ПКМ)">
+                            <svg class="w-3 h-3 text-amber-200/55 mr-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/>
+                            </svg>
+                            <button type="button" onclick="setArrowColor('gold')" data-arrow-swatch="gold" class="w-4 h-4 rounded-full border-2 border-amber-200 transition hover:scale-110" style="background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #b45309 100%);" title="Золотая стрелка"></button>
+                            <button type="button" onclick="setArrowColor('green')" data-arrow-swatch="green" class="w-4 h-4 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #a7f3d0 0%, #10b981 55%, #047857 100%);" title="Изумрудная стрелка"></button>
+                            <button type="button" onclick="setArrowColor('rose')" data-arrow-swatch="rose" class="w-4 h-4 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #fecdd3 0%, #f43f5e 55%, #be123c 100%);" title="Рубиновая стрелка"></button>
+                            <button type="button" onclick="setArrowColor('sky')" data-arrow-swatch="sky" class="w-4 h-4 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #bae6fd 0%, #0ea5e9 55%, #0369a1 100%);" title="Сапфировая стрелка"></button>
+                        </div>
+                        <span class="w-px h-3.5 bg-amber-200/15 shrink-0"></span>
+                        <!-- 3 мини-свотча тем -->
+                        <div class="flex items-center gap-1.5" title="Стиль доски">
+                            <button type="button" onclick="setBoardSkin('walnut')" data-swatch="walnut" class="w-5 h-5 rounded-full border-2 border-amber-400 transition hover:scale-110" style="background: linear-gradient(135deg, #f0dec2 48%, #74462a 52%);" title="Орех"></button>
+                            <button type="button" onclick="setBoardSkin('marble')" data-swatch="marble" class="w-5 h-5 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #e8e6e1 48%, #333b48 52%);" title="Мрамор"></button>
+                            <button type="button" onclick="setBoardSkin('emerald')" data-swatch="emerald" class="w-5 h-5 rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #f2ebd9 48%, #1d5740 52%);" title="Изумруд"></button>
+                        </div>
                     </div>
                 </div>
 
@@ -1136,26 +1148,6 @@
                 <div id="outgoing-rematch-sidebar-box" class="hidden p-2.5 rounded-xl bg-amber-500/12 border border-amber-400/30 flex items-center justify-between gap-2">
                     <span class="text-[11px] text-amber-200 font-semibold">Вызов на реванш отправлен...</span>
                     <button type="button" onclick="cancelOutgoingRematch()" class="text-[10.5px] text-amber-300/80 hover:text-amber-100 underline shrink-0">Отмена</button>
-                </div>
-
-                <!-- Панель интерактивного разбора и доигрыша (видна в режиме review) -->
-                <div id="review-sandbox-panel" class="hidden p-2.5 rounded-xl bg-gradient-to-br from-amber-950/45 to-stone-950/85 border border-amber-400/30 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span id="review-turn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-50 border border-stone-500 shrink-0"></span>
-                            <span id="review-sandbox-status" class="text-[11px] font-bold text-amber-100 truncate">Ход белых · можно кликать</span>
-                        </div>
-                        <span id="review-branch-badge" class="text-[9.5px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-stone-900/90 text-amber-200/75 border border-amber-200/15 shrink-0">Оригинал</span>
-                    </div>
-                    <div class="flex gap-1.5">
-                        <button type="button" id="btn-review-play-here" onclick="startSandboxFromCurrentMove()" class="flex-1 py-1.5 px-2 rounded-lg btn-gold text-[11px] font-extrabold truncate" title="Остановить проигрывание и играть за белых и чёрных с этого хода">
-                            Играть с этого хода
-                        </button>
-                        <button type="button" id="btn-review-reset-original" onclick="resetReviewToOriginal()" class="hidden px-2.5 py-1.5 rounded-lg bg-stone-800/95 hover:bg-stone-700 border border-amber-300/30 text-amber-200 text-[11px] font-bold transition shrink-0" title="Вернуть исходную запись партии">
-                            ↺ Оригинал
-                        </button>
-                    </div>
-                    <div class="text-[10px] text-amber-200/55 leading-tight">Кликайте за обе стороны с любого хода · ПКМ — стрелка по диагонали</div>
                 </div>
 
                 <!-- Премиальные кнопки действий -->
@@ -1379,7 +1371,7 @@
                     + Добавить соперника в друзья
                 </button>
                 <button type="button" onclick="openReviewFromGameOver()" class="w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-bold transition">
-                    Разобрать / Продолжить с любого хода
+                    Разобрать партию
                 </button>
                 <button type="button" onclick="closeGameOverModal()" class="w-full py-2 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-amber-100/80 text-xs font-semibold transition">
                     Посмотреть доску
@@ -3312,16 +3304,15 @@
         // Запоминаем последнего онлайн-соперника для надёжного реванша
         let lastOnlineOpponent = null; // { friendCode, name, lastMyColor, settings }
 
-        // Навигация по ходам, история партий и интерактивный разбор
+        // Навигация по ходам и история партий
         let viewIndex = null; // null = текущая (живая) позиция
         let autoplayTimer = null;
         let hasNewLiveMove = false;
         let currentGameRecordId = null;
-        let reviewOriginal = null; // Оригинальная запись партии для отката из «Своего варианта»
-        let reviewBranched = false;
         let historyFilter = 'all';
 
         // Тактические стрелки и подсветка клеток (правой кнопкой мыши, только по диагонали чёрных клеток)
+        let selectedArrowColor = 'gold';
         let boardArrows = []; // [{ fromR, fromC, toR, toC, color }]
         let boardHighlights = []; // [{ r, c, color }]
         let arrowDrag = null; // { fromR, fromC, toR, toC, color }
@@ -3875,11 +3866,22 @@
             }
         };
 
+        window.setArrowColor = (color) => {
+            if (!ARROW_PALETTES[color]) return;
+            selectedArrowColor = color;
+            try { localStorage.setItem('ru_checkers_arrow_color', color); } catch (e) {}
+            document.querySelectorAll('[data-arrow-swatch]').forEach(btn => {
+                const active = btn.getAttribute('data-arrow-swatch') === color;
+                btn.style.borderColor = active ? '#fef3c7' : 'rgba(255,255,255,0.22)';
+                btn.style.boxShadow = active ? '0 0 10px rgba(251, 191, 36, 0.55)' : 'none';
+            });
+        };
+
         function getArrowColorFromEvent(e) {
             if (e.shiftKey) return 'green';
             if (e.altKey) return 'rose';
             if (e.ctrlKey || e.metaKey) return 'sky';
-            return 'gold';
+            return selectedArrowColor || 'gold';
         }
 
         function clearBoardArrows() {
@@ -4234,7 +4236,6 @@
             });
             state.positionCounts = counts;
             viewIndex = curIdx;
-            reviewBranched = true;
         }
 
         async function handleSquareClick(r, c) {
@@ -4423,8 +4424,6 @@
                 stopTurnTimer();
                 if (gameMode === 'review') {
                     playSound('win');
-                    const resLbl = check.winner === 'draw' ? 'Ничья' : (check.winner === 'w' ? 'Победа белых' : 'Победа чёрных');
-                    showToast(`Вариант завершён: ${resLbl} (${check.reason}). Можно отмотать назад!`, 'info');
                 } else {
                     rememberOnlineOpponent();
                     playSound('win');
@@ -4824,7 +4823,7 @@
             incomingInvites = incomingInvites.filter(x => !(x.kind === 'rematch' && (x.roomCode === req.roomCode || (guestCode && x.fromCode === guestCode))));
             savePendingInvitesToStorage();
 
-            currentGameRecordId = createNewGameRecordId(); clearBoardArrows(); reviewOriginal = null; reviewBranched = false;
+            currentGameRecordId = createNewGameRecordId(); clearBoardArrows();
             gameMode = 'online';
             isHost = true;
             roomCode = req.roomCode;
@@ -5002,7 +5001,7 @@
             const code = generateRoomCode();
             const initBoard = createInitialBoard();
 
-            currentGameRecordId = createNewGameRecordId(); clearBoardArrows(); reviewOriginal = null; reviewBranched = false;
+            currentGameRecordId = createNewGameRecordId(); clearBoardArrows();
             gameMode = 'online';
             isHost = true;
             roomCode = code;
@@ -5362,7 +5361,7 @@
             const code = generateRoomCode();
             const initBoard = createInitialBoard();
 
-            currentGameRecordId = createNewGameRecordId(); clearBoardArrows(); reviewOriginal = null; reviewBranched = false;
+            currentGameRecordId = createNewGameRecordId(); clearBoardArrows();
             gameMode = 'online'; isHost = true; roomCode = code; roomPin = pinVal;
             myColor = chosenColor; boardFlipped = (myColor === 'b');
             selectedSq = null; activeChain = null; lastPeerSeen = 0;
@@ -5406,7 +5405,7 @@
             if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
 
             const initBoard = createInitialBoard();
-            currentGameRecordId = createNewGameRecordId(); clearBoardArrows(); reviewOriginal = null; reviewBranched = false;
+            currentGameRecordId = createNewGameRecordId(); clearBoardArrows();
             gameMode = 'online';
             isHost = false;
             roomCode = rawCode;
@@ -5521,7 +5520,6 @@
             document.getElementById('btn-resign').classList.toggle('hidden', isReview);
             document.getElementById('sticker-bar-container').classList.toggle('hidden', isReview);
             document.getElementById('sidebar-tabs-wrap').classList.toggle('hidden', isReview);
-            document.getElementById('review-sandbox-panel').classList.toggle('hidden', !isReview);
 
             const navGrid = document.getElementById('nav-bar-grid');
             const playBtn = document.getElementById('nav-btn-play');
@@ -5559,7 +5557,7 @@
             stopOnlineTimers(); stopTurnTimer(); stopAutoplay();
             if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
             if (currentTopic && mqttClient && mqttConnected) { try { mqttClient.unsubscribe(currentTopic); } catch (e) {} }
-            currentGameRecordId = createNewGameRecordId(); clearBoardArrows(); reviewOriginal = null; reviewBranched = false;
+            currentGameRecordId = createNewGameRecordId(); clearBoardArrows();
             currentTopic = null; gameMode = mode; botDifficulty = diff;
             isHost = false; roomCode = null; myColor = 'w'; boardFlipped = false;
             botThinking = false; selectedSq = null; activeChain = null;
@@ -5733,102 +5731,6 @@
             updateNavButtonsUI();
         };
 
-        function updateReviewSandboxPanelUI() {
-            const panel = document.getElementById('review-sandbox-panel');
-            if (!panel) return;
-            if (gameMode !== 'review') {
-                panel.classList.add('hidden');
-                return;
-            }
-            panel.classList.remove('hidden');
-
-            const dot = document.getElementById('review-turn-dot');
-            const statusTxt = document.getElementById('review-sandbox-status');
-            const branchBadge = document.getElementById('review-branch-badge');
-            const resetBtn = document.getElementById('btn-review-reset-original');
-            const playHereBtn = document.getElementById('btn-review-play-here');
-
-            const { board, turn } = getReviewCurrentBoardAndTurn();
-            const hasMoves = getAllLegalMoves(board, turn, activeChain, state.settings.mandatoryCapture).moves.length > 0;
-            const curIdx = getActiveViewIndex();
-
-            dot.className = `w-2.5 h-2.5 rounded-full shrink-0 border border-stone-500 ${turn === 'w' ? 'bg-amber-50' : 'bg-stone-900'}`;
-            if (!hasMoves) {
-                statusTxt.textContent = `Финал (ход ${curIdx}) · отмотайте назад`;
-            } else {
-                statusTxt.textContent = `${turn === 'w' ? 'Ход белых' : 'Ход чёрных'} · ход ${curIdx}`;
-            }
-
-            if (reviewBranched) {
-                branchBadge.textContent = 'Свой вариант';
-                branchBadge.className = 'text-[9.5px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/45 shrink-0';
-                resetBtn.classList.remove('hidden');
-            } else {
-                branchBadge.textContent = 'Оригинал';
-                branchBadge.className = 'text-[9.5px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-stone-900/90 text-amber-200/75 border border-amber-200/15 shrink-0';
-                resetBtn.classList.add('hidden');
-            }
-
-            if (playHereBtn) {
-                playHereBtn.textContent = hasMoves ? 'Играть с этого хода' : 'Переиграть концовку';
-            }
-        }
-
-        window.startSandboxFromCurrentMove = () => {
-            if (gameMode !== 'review' || !state.snapshots || state.snapshots.length === 0) return;
-            stopAutoplay();
-            selectedSq = null;
-            activeChain = null;
-
-            let curIdx = getActiveViewIndex();
-            let snap = state.snapshots[curIdx];
-            let hasMoves = snap && getAllLegalMoves(snap.board, snap.turn || 'w', null, state.settings.mandatoryCapture).moves.length > 0;
-
-            // Если мы на финальном ходе завершённой партии, где ходов уже нет — мягко откатываем на 1 шаг назад
-            if (!hasMoves && curIdx > 0) {
-                curIdx -= 1;
-                viewIndex = curIdx;
-                snap = state.snapshots[curIdx];
-            }
-
-            materializeReviewBranchAtCurrentMove();
-            renderAll();
-            const turnLbl = state.turn === 'w' ? 'белых' : 'чёрных';
-            showToast(`Играем с хода ${curIdx} за обе стороны — сейчас ход ${turnLbl}!`, 'success');
-        };
-
-        window.resetReviewToOriginal = () => {
-            if (gameMode !== 'review' || !reviewOriginal) return;
-            stopAutoplay();
-            clearBoardArrows();
-            selectedSq = null;
-            activeChain = null;
-            reviewBranched = false;
-
-            const origSnaps = reviewOriginal.snapshots.map(s => ({
-                ...s,
-                board: cloneBoard(s.board),
-                captured: { ...(s.captured || { w: 0, b: 0 }) },
-                lastMove: s.lastMove ? { ...s.lastMove } : null
-            }));
-            const lastSnap = origSnaps[origSnaps.length - 1];
-
-            state.snapshots = origSnaps;
-            state.moves = reviewOriginal.moves.map(m => ({ ...m }));
-            state.board = cloneBoard(lastSnap.board);
-            state.turn = lastSnap.turn || 'w';
-            state.captured = { ...(lastSnap.captured || { w: 0, b: 0 }) };
-            state.lastMove = lastSnap.lastMove ? { ...lastSnap.lastMove } : null;
-            state.winner = reviewOriginal.winner;
-            state.winReason = reviewOriginal.winReason || '';
-            state.status = 'finished';
-            state.seq = state.moves.length;
-            viewIndex = origSnaps.length - 1;
-
-            renderAll();
-            showToast('Оригинальная партия восстановлена.', 'info');
-        };
-
         function updateNavButtonsUI() {
             const total = state.snapshots ? state.snapshots.length : 0;
             const cur = getActiveViewIndex();
@@ -5865,7 +5767,6 @@
                 banner.classList.add('hidden');
             }
 
-            updateReviewSandboxPanelUI();
         }
 
         function loadGameHistoryList() {
@@ -6019,7 +5920,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="openGameReviewById('${escapeHtml(data.id)}')" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-amber-500/18 hover:bg-amber-500/32 border border-amber-400/35 text-amber-200 text-xs font-bold transition whitespace-nowrap">
-                        Разбор и доигрыш →
+                        Открыть →
                     </button>
                     <button type="button" onclick="deleteGameFromHistory('${escapeHtml(data.id)}')" class="p-2 rounded-xl bg-stone-900/80 hover:bg-rose-950/70 border border-amber-200/10 hover:border-rose-400/35 text-amber-200/50 hover:text-rose-200 transition" title="Удалить партию из истории">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6046,19 +5947,10 @@
 
         function renderLobbyLastGameCard() {
             const list = loadGameHistoryList();
-            const headerBadge = document.getElementById('header-history-badge');
             const lobbyCount = document.getElementById('lobby-history-count');
             const openAllBtn = document.getElementById('btn-lobby-open-all-history');
             const box = document.getElementById('lobby-last-game-content');
 
-            if (headerBadge) {
-                if (list.length > 0) {
-                    headerBadge.textContent = String(list.length);
-                    headerBadge.classList.remove('hidden');
-                } else {
-                    headerBadge.classList.add('hidden');
-                }
-            }
             if (lobbyCount) lobbyCount.textContent = pluralGames(list.length);
             if (openAllBtn) {
                 openAllBtn.classList.toggle('hidden', list.length === 0);
@@ -6154,7 +6046,6 @@
             myColor = 'w';
             boardFlipped = false;
             selectedSq = null; activeChain = null; hasNewLiveMove = false;
-            reviewBranched = false;
 
             const clonedSnaps = data.snapshots.map(s => ({
                 ...s,
@@ -6163,21 +6054,6 @@
                 lastMove: s.lastMove ? { ...s.lastMove } : null
             }));
             const clonedMoves = (data.moves || []).map(m => ({ ...m }));
-
-            reviewOriginal = {
-                players: data.players || { w: { name: 'Белые' }, b: { name: 'Чёрные' } },
-                winner: data.winner,
-                winReason: data.winReason || '',
-                status: data.status || 'finished',
-                mandatoryCapture: data.mandatoryCapture !== false,
-                moves: clonedMoves.map(m => ({ ...m })),
-                snapshots: clonedSnaps.map(s => ({
-                    ...s,
-                    board: cloneBoard(s.board),
-                    captured: { ...s.captured },
-                    lastMove: s.lastMove ? { ...s.lastMove } : null
-                }))
-            };
 
             const lastSnap = clonedSnaps[clonedSnaps.length - 1];
             state = {
@@ -6445,24 +6321,15 @@
             const showEndChain = !state.settings.mandatoryCapture && !!activeChain && canInteractWithBoard();
             document.getElementById('btn-end-chain').classList.toggle('hidden', !showEndChain);
 
-            document.getElementById('sidebar-rule-badge').textContent = gameMode === 'review'
-                ? (reviewBranched ? 'Свой вариант' : 'Разбор')
-                : (state.settings.mandatoryCapture ? 'ФШР' : 'Свободный бой');
+            document.getElementById('sidebar-rule-badge').textContent = state.settings.mandatoryCapture ? 'ФШР' : 'Свободный бой';
 
             document.getElementById('draw-offer-box').classList.toggle('hidden', !state.drawOffer);
 
             const statusEl = document.getElementById('game-status-text');
             if (gameMode === 'review') {
-                const wName = state.players.w?.name || 'Белые';
-                const bName = state.players.b?.name || 'Чёрные';
-                if (reviewBranched) {
-                    statusEl.textContent = state.status === 'finished'
-                        ? `Вариант завершён`
-                        : `${activeTurnNow === 'w' ? 'Ход белых' : 'Ход чёрных'} · Свой вариант`;
-                } else {
-                    const res = state.winner === 'draw' ? 'Ничья' : (state.winner === 'w' ? '1–0' : (state.winner === 'b' ? '0–1' : ''));
-                    statusEl.textContent = `${wName} vs ${bName}${res ? ' · ' + res : ''}`;
-                }
+                statusEl.textContent = canInteractWithBoard()
+                    ? (activeTurnNow === 'w' ? 'Ход белых' : 'Ход чёрных')
+                    : 'Партия завершена';
             } else if (state.status === 'waiting') {
                 statusEl.textContent = isHost ? 'Ожидание партнёра...' : 'Подключение...';
             } else if (state.status === 'playing') {
@@ -6600,7 +6467,7 @@
         window.confirmReturnToLobby = () => {
             if (document.getElementById('game-view').classList.contains('hidden')) return;
             const doExit = () => {
-                stopOnlineTimers(); stopTurnTimer(); stopAutoplay(); closeGameOverModal(); clearBoardArrows(); reviewOriginal = null; reviewBranched = false;
+                stopOnlineTimers(); stopTurnTimer(); stopAutoplay(); closeGameOverModal(); clearBoardArrows();
                 if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
                 if (currentTopic && mqttClient && mqttConnected) {
                     if (!outgoingRematch || outgoingRematch.topic !== currentTopic) {
@@ -6680,6 +6547,8 @@
                 }
                 const savedSkin = localStorage.getItem('ru_checkers_skin');
                 if (savedSkin) setBoardSkin(savedSkin);
+                const savedArrowColor = localStorage.getItem('ru_checkers_arrow_color');
+                if (savedArrowColor) setArrowColor(savedArrowColor);
             } catch (e) {}
 
             loadMqttScript(() => {
