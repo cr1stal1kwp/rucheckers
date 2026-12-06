@@ -199,6 +199,9 @@
             padding: 14px 14px 16px 16px;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             transition: border-color 0.35s ease, box-shadow 0.35s ease;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         @keyframes myTurnAura {
@@ -234,6 +237,21 @@
             border-radius: 8px;
             overflow: hidden;
             box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.45);
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .board-shell.arrow-draw-active .board-inner,
+        .board-shell.arrow-dragging .board-inner {
+            touch-action: none;
+        }
+        .board-shell.arrow-draw-active {
+            border-color: rgba(251, 191, 36, 0.85) !important;
+            box-shadow:
+                0 0 0 2px rgba(251, 191, 36, 0.42),
+                0 0 26px rgba(245, 158, 11, 0.25),
+                0 24px 60px rgba(0, 0, 0, 0.65) !important;
         }
 
         .sq-light {
@@ -388,6 +406,40 @@
             pointer-events: none;
             z-index: 30;
             overflow: visible;
+            filter: drop-shadow(0 3px 3px rgba(9, 5, 2, 0.48));
+        }
+        .arrow-mode-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(18, 14, 11, 0.85);
+            border: 1px solid rgba(229, 184, 105, 0.22);
+            color: rgba(253, 230, 138, 0.72);
+            transition: all 0.16s ease;
+            flex-shrink: 0;
+        }
+        .arrow-mode-btn:hover {
+            border-color: rgba(251, 191, 36, 0.55);
+            color: #fef3c7;
+        }
+        .arrow-mode-btn.active {
+            background: rgba(245, 158, 11, 0.3);
+            border-color: rgba(251, 191, 36, 0.92);
+            color: #fef08a;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.42);
+        }
+        @media (pointer: coarse) {
+            .swatch-dot {
+                width: 22px !important;
+                height: 22px !important;
+            }
+            .arrow-mode-btn {
+                width: 26px !important;
+                height: 26px !important;
+            }
         }
         .board-shell.review-sandbox-glow {
             border-color: rgba(245, 188, 95, 0.72);
@@ -1104,23 +1156,25 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                        <!-- 4 цвета стрелок (ПКМ) -->
-                        <div class="flex items-center gap-1" title="Цвет стрелок (ПКМ)">
-                            <svg class="w-3 h-3 text-amber-200/55 mr-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/>
-                            </svg>
-                            <button type="button" onclick="setArrowColor('gold')" data-arrow-swatch="gold" class="w-[17px] h-[17px] rounded-full border-2 border-amber-200 transition hover:scale-110" style="background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #b45309 100%);" title="Золотая стрелка"></button>
-                            <button type="button" onclick="setArrowColor('green')" data-arrow-swatch="green" class="w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #a7f3d0 0%, #10b981 55%, #047857 100%);" title="Изумрудная стрелка"></button>
-                            <button type="button" onclick="setArrowColor('rose')" data-arrow-swatch="rose" class="w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #fecdd3 0%, #f43f5e 55%, #be123c 100%);" title="Рубиновая стрелка"></button>
-                            <button type="button" onclick="setArrowColor('sky')" data-arrow-swatch="sky" class="w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #bae6fd 0%, #0ea5e9 55%, #0369a1 100%);" title="Сапфировая стрелка"></button>
+                        <!-- Режим стрелок + 4 цвета стрелок -->
+                        <div class="flex items-center gap-1" title="Стрелки и кружочки (на ПК — ПКМ, на телефоне — удержание или кнопка ↗)">
+                            <button type="button" id="btn-arrow-draw-mode" onclick="toggleArrowDrawMode()" class="arrow-mode-btn mr-0.5" title="Режим рисования стрелок и кружочков" aria-pressed="false">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/>
+                                </svg>
+                            </button>
+                            <button type="button" onclick="setArrowColor('gold')" data-arrow-swatch="gold" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-amber-200 transition hover:scale-110" style="background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #b45309 100%);" title="Золотая стрелка"></button>
+                            <button type="button" onclick="setArrowColor('green')" data-arrow-swatch="green" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #a7f3d0 0%, #10b981 55%, #047857 100%);" title="Изумрудная стрелка"></button>
+                            <button type="button" onclick="setArrowColor('rose')" data-arrow-swatch="rose" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #fecdd3 0%, #f43f5e 55%, #be123c 100%);" title="Рубиновая стрелка"></button>
+                            <button type="button" onclick="setArrowColor('sky')" data-arrow-swatch="sky" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #bae6fd 0%, #0ea5e9 55%, #0369a1 100%);" title="Сапфировая стрелка"></button>
                         </div>
                         <span class="w-px h-3.5 bg-amber-200/15 shrink-0"></span>
                         <!-- 4 стиля доски -->
                         <div class="flex items-center gap-1" title="Стиль доски">
-                            <button type="button" onclick="setBoardSkin('walnut')" data-swatch="walnut" class="w-[17px] h-[17px] rounded-full border-2 border-amber-400 transition hover:scale-110" style="background: linear-gradient(135deg, #f0dec2 48%, #74462a 52%);" title="Орех"></button>
-                            <button type="button" onclick="setBoardSkin('marble')" data-swatch="marble" class="w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #e8e6e1 48%, #333b48 52%);" title="Мрамор"></button>
-                            <button type="button" onclick="setBoardSkin('emerald')" data-swatch="emerald" class="w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #f2ebd9 48%, #1d5740 52%);" title="Изумруд"></button>
-                            <button type="button" onclick="setBoardSkin('burgundy')" data-swatch="burgundy" class="w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #f3e4d6 48%, #6c1f2e 52%);" title="Бордо"></button>
+                            <button type="button" onclick="setBoardSkin('walnut')" data-swatch="walnut" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-amber-400 transition hover:scale-110" style="background: linear-gradient(135deg, #f0dec2 48%, #74462a 52%);" title="Орех"></button>
+                            <button type="button" onclick="setBoardSkin('marble')" data-swatch="marble" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #e8e6e1 48%, #333b48 52%);" title="Мрамор"></button>
+                            <button type="button" onclick="setBoardSkin('emerald')" data-swatch="emerald" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #f2ebd9 48%, #1d5740 52%);" title="Изумруд"></button>
+                            <button type="button" onclick="setBoardSkin('burgundy')" data-swatch="burgundy" class="swatch-dot w-[17px] h-[17px] rounded-full border-2 border-white/20 transition hover:scale-110" style="background: linear-gradient(135deg, #f3e4d6 48%, #6c1f2e 52%);" title="Бордо"></button>
                         </div>
                     </div>
                 </div>
@@ -1325,7 +1379,7 @@
                         <div class="board-inner flex-1">
                             <div id="board-grid" class="grid grid-cols-8 grid-rows-8 w-full h-full"></div>
                             <div id="anim-layer"></div>
-                            <svg id="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
+                            <svg id="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
                             <div id="sticker-overlay" class="absolute inset-0 pointer-events-none z-40 overflow-hidden"></div>
                         </div>
                     </div>
@@ -1466,7 +1520,7 @@
                 <p><strong class="text-amber-300">Превращение во время боя:</strong> если простая шашка во время серии взятий достигает дамочного поля, она немедленно становится дамкой и продолжает бой в этот же ход уже по правилам дамки.</p>
                 <p><strong class="text-amber-300">Турецкий удар:</strong> сбитые шашки снимаются с доски только после завершения всей серии взятий; через уже сбитую шашку (отмечена ✕) повторно прыгать нельзя.</p>
                 <p><strong class="text-amber-300">Ничья:</strong> фиксируется при троекратном повторении позиции, при 15 ходах (30 полуходах) только дамками без взятий и ходов простых шашек, либо по обоюдному соглашению.</p>
-                <p><strong class="text-amber-300">Тактические стрелки (как в Chess.com):</strong> зажмите правую кнопку мыши на тёмной клетке и потяните по диагонали, чтобы нарисовать стрелку (Shift — зелёная, Alt — рубиновая, Ctrl — синяя). Правый клик на месте подсветит клетку. Левый клик по доске сразу уберёт все стрелки.</p>
+                <p><strong class="text-amber-300">Тактические стрелки и кружочки:</strong> на ПК зажмите правую кнопку мыши на тёмной клетке и потяните по диагонали для стрелки или кликните на месте для кружочка. На телефоне и планшете зажмите палец на тёмной клетке (~0,3 сек) — появится кружочек, потяните по диагонали для стрелки — либо включите кнопку ↗ рядом с цветами, чтобы рисовать одним касанием. Обычное нажатие по доске убирает все стрелки.</p>
             </div>
             <div class="pt-3 border-t border-amber-200/12">
                 <button type="button" onclick="closeRulesModal()" class="w-full py-2.5 rounded-xl btn-gold font-bold text-xs">Понятно</button>
@@ -3326,12 +3380,14 @@
         let currentGameRecordId = null;
         let historyFilter = 'all';
 
-        // Тактические стрелки и подсветка клеток (правой кнопкой мыши, только по диагонали чёрных клеток)
+        // Тактические стрелки и подсветка клеток (ПК: ПКМ; телефоны и планшеты: удержание или режим ↗)
         let selectedArrowColor = 'gold';
+        let arrowDrawMode = false;
         let boardArrows = []; // [{ fromR, fromC, toR, toC, color }]
         let boardHighlights = []; // [{ r, c, color }]
-        let arrowDrag = null; // { fromR, fromC, toR, toC, color }
+        let arrowDrag = null; // { fromR, fromC, toR, toC, color, triggerButton }
         let arrowEventsBound = false;
+        let suppressBoardMouseUntil = 0;
 
         // Таймер на ход
         let turnTimerInterval = null;
@@ -3881,6 +3937,27 @@
             }
         };
 
+        function setArrowDrawMode(enabled) {
+            arrowDrawMode = !!enabled;
+            const btn = document.getElementById('btn-arrow-draw-mode');
+            const shell = document.getElementById('board-shell');
+            if (btn) {
+                btn.classList.toggle('active', arrowDrawMode);
+                btn.setAttribute('aria-pressed', arrowDrawMode ? 'true' : 'false');
+            }
+            if (shell) {
+                shell.classList.toggle('arrow-draw-active', arrowDrawMode);
+            }
+            if (arrowDrawMode && selectedSq && !activeChain) {
+                selectedSq = null;
+                renderBoard();
+            }
+        }
+
+        window.toggleArrowDrawMode = () => {
+            setArrowDrawMode(!arrowDrawMode);
+        };
+
         window.setArrowColor = (color) => {
             if (!ARROW_PALETTES[color]) return;
             selectedArrowColor = color;
@@ -3893,9 +3970,9 @@
         };
 
         function getArrowColorFromEvent(e) {
-            if (e.shiftKey) return 'green';
-            if (e.altKey) return 'rose';
-            if (e.ctrlKey || e.metaKey) return 'sky';
+            if (e && e.shiftKey) return 'green';
+            if (e && e.altKey) return 'rose';
+            if (e && (e.ctrlKey || e.metaKey)) return 'sky';
             return selectedArrowColor || 'gold';
         }
 
@@ -3904,6 +3981,7 @@
             boardArrows = [];
             boardHighlights = [];
             arrowDrag = null;
+            document.getElementById('board-shell')?.classList.remove('arrow-dragging');
             renderArrows();
         }
 
@@ -4020,26 +4098,21 @@
                 return;
             }
 
-            let defs = `
-                <defs>
-                    <filter id="club-arrow-shadow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="4" stdDeviation="3.2" flood-color="#090502" flood-opacity="0.52"/>
-                    </filter>
-            `;
+            let defs = `<defs>`;
             let body = '';
             let gradIdx = 0;
 
-            // 1. Круглые подсветки клеток (правый клик на месте)
+            // 1. Круглые подсветки клеток (правый клик / удержание / тап в режиме ↗)
             const drawHighlight = (r, c, colorKey, isPreview = false) => {
                 const pal = ARROW_PALETTES[colorKey] || ARROW_PALETTES.gold;
                 const v = boardToVisual(r, c);
                 const cx = v.vc * 100 + 50;
                 const cy = v.vr * 100 + 50;
-                const op = isPreview ? '0.62' : '0.92';
+                const op = isPreview ? '0.72' : '0.94';
                 body += `
                     <g opacity="${op}">
-                        <circle cx="${cx}" cy="${cy}" r="42" fill="${pal.ringFill}" stroke="${pal.ring}" stroke-width="5.5"/>
-                        <circle cx="${cx}" cy="${cy}" r="45.5" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+                        <circle cx="${cx}" cy="${cy}" r="42" fill="${pal.ringFill}" stroke="${pal.ring}" stroke-width="5.8"${isPreview ? ' stroke-dasharray="10 6"' : ''}/>
+                        <circle cx="${cx}" cy="${cy}" r="45.8" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.3"/>
                     </g>
                 `;
             };
@@ -4067,10 +4140,10 @@
                     </linearGradient>
                 `;
 
-                const op = isPreview ? '0.68' : '0.88';
+                const op = isPreview ? '0.72' : '0.9';
                 body += `
-                    <g opacity="${op}" filter="url(#club-arrow-shadow)">
-                        ${isPreview ? `<circle cx="${x2}" cy="${y2}" r="36" fill="${pal.ringFill}" stroke="${pal.ring}" stroke-width="3" stroke-dasharray="7 6"/>` : ''}
+                    <g opacity="${op}">
+                        ${isPreview ? `<circle cx="${x2}" cy="${y2}" r="41" fill="${pal.ringFill}" stroke="${pal.ring}" stroke-width="3.6" stroke-dasharray="8 6"/>` : ''}
                         <path d="${geom.d}" fill="url(#${gid})" stroke="${pal.stroke}" stroke-width="2.4" stroke-linejoin="round"/>
                         <line x1="${geom.shX1.toFixed(1)}" y1="${geom.shY1.toFixed(1)}" x2="${geom.shX2.toFixed(1)}" y2="${geom.shY2.toFixed(1)}"
                               stroke="rgba(255,255,255,0.34)" stroke-width="3.2" stroke-linecap="round"/>
@@ -4093,10 +4166,50 @@
             svg.innerHTML = defs + body;
         }
 
+        function commitArrowOrHighlight(drag) {
+            if (!drag) return;
+            if (drag.fromR === drag.toR && drag.fromC === drag.toC) {
+                // Кружочек на тёмной клетке — повторное нажатие убирает его (или меняет цвет)
+                const idx = boardHighlights.findIndex(h => h.r === drag.fromR && h.c === drag.fromC);
+                if (idx >= 0) {
+                    if (boardHighlights[idx].color === drag.color) boardHighlights.splice(idx, 1);
+                    else boardHighlights[idx].color = drag.color;
+                } else {
+                    boardHighlights.push({ r: drag.fromR, c: drag.fromC, color: drag.color });
+                }
+            } else if (
+                Math.abs(drag.toR - drag.fromR) === Math.abs(drag.toC - drag.fromC) &&
+                (drag.fromR + drag.fromC) % 2 === 1 &&
+                (drag.toR + drag.toC) % 2 === 1
+            ) {
+                // Стрелка по диагонали чёрных клеток — повторное рисование удаляет её (или меняет цвет)
+                const idx = boardArrows.findIndex(a =>
+                    a.fromR === drag.fromR && a.fromC === drag.fromC && a.toR === drag.toR && a.toC === drag.toC
+                );
+                if (idx >= 0) {
+                    if (boardArrows[idx].color === drag.color) boardArrows.splice(idx, 1);
+                    else boardArrows[idx].color = drag.color;
+                } else {
+                    boardArrows.push({
+                        fromR: drag.fromR, fromC: drag.fromC,
+                        toR: drag.toR, toC: drag.toC,
+                        color: drag.color
+                    });
+                }
+            }
+            renderArrows();
+        }
+
+        function isPointInsideGrid(grid, clientX, clientY) {
+            const rect = grid.getBoundingClientRect();
+            return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+        }
+
         function initBoardArrowEvents() {
             if (arrowEventsBound) return;
             const shell = document.getElementById('board-shell');
             const grid = document.getElementById('board-grid');
+            const gameView = document.getElementById('game-view');
             if (!shell || !grid) return;
             arrowEventsBound = true;
 
@@ -4104,13 +4217,36 @@
                 e.preventDefault();
             });
 
+            // ---- МЫШЬ / ТАЧПАД (ПК) ----
             shell.addEventListener('mousedown', (e) => {
-                // Левый клик в любое место доски (пустота или шашка) сбрасывает стрелки (как в Chess.com)
+                if (Date.now() < suppressBoardMouseUntil) return;
+
+                // Левый клик в режиме рисования ↗ рисует стрелку/кружок (удобно на тачпадах и планшетах с мышкой)
+                if (e.button === 0 && arrowDrawMode) {
+                    if (!isPointInsideGrid(grid, e.clientX, e.clientY)) return;
+                    const pt = getLogicalCoordsFromPointer(e.clientX, e.clientY);
+                    if (!pt) return;
+                    if ((pt.r + pt.c) % 2 !== 1) {
+                        clearBoardArrows();
+                        return;
+                    }
+                    e.preventDefault();
+                    arrowDrag = {
+                        fromR: pt.r, fromC: pt.c,
+                        toR: pt.r, toC: pt.c,
+                        color: getArrowColorFromEvent(e),
+                        triggerButton: 0
+                    };
+                    shell.classList.add('arrow-dragging');
+                    renderArrows();
+                    return;
+                }
+
+                // Обычный левый клик сбрасывает стрелки (как в Chess.com)
                 if (e.button === 0) {
                     if (boardArrows.length > 0 || boardHighlights.length > 0) {
                         clearBoardArrows();
                     }
-                    // Если кликнули по светлой клетке — заодно снимем выделение шашки
                     const pt = getLogicalCoordsFromPointer(e.clientX, e.clientY);
                     if (pt && (pt.r + pt.c) % 2 === 0 && selectedSq && !activeChain) {
                         selectedSq = null;
@@ -4119,25 +4255,25 @@
                     return;
                 }
 
-                // Правый клик — начинаем рисовать стрелку, только с тёмной клетки
+                // Правый клик — начинаем рисовать стрелку/кружок с тёмной клетки
                 if (e.button === 2) {
-                    const rect = grid.getBoundingClientRect();
-                    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+                    if (!isPointInsideGrid(grid, e.clientX, e.clientY)) return;
                     const pt = getLogicalCoordsFromPointer(e.clientX, e.clientY);
-                    if (!pt) return;
-                    if ((pt.r + pt.c) % 2 !== 1) return; // Только чёрные (тёмные) клетки!
+                    if (!pt || (pt.r + pt.c) % 2 !== 1) return;
                     e.preventDefault();
                     arrowDrag = {
                         fromR: pt.r, fromC: pt.c,
                         toR: pt.r, toC: pt.c,
-                        color: getArrowColorFromEvent(e)
+                        color: getArrowColorFromEvent(e),
+                        triggerButton: 2
                     };
+                    shell.classList.add('arrow-dragging');
                     renderArrows();
                 }
             });
 
             window.addEventListener('mousemove', (e) => {
-                if (!arrowDrag) return;
+                if (!arrowDrag || arrowDrag.isTouch) return;
                 const pt = getLogicalCoordsFromPointer(e.clientX, e.clientY);
                 if (!pt) return;
                 const snapped = snapToDarkDiagonal(arrowDrag.fromR, arrowDrag.fromC, pt.fR, pt.fC);
@@ -4148,8 +4284,9 @@
                 }
             });
 
-            document.getElementById('game-view')?.addEventListener('mousedown', (e) => {
-                if (e.button === 0 && (boardArrows.length > 0 || boardHighlights.length > 0)) {
+            gameView?.addEventListener('mousedown', (e) => {
+                if (Date.now() < suppressBoardMouseUntil) return;
+                if (e.button === 0 && !arrowDrawMode && (boardArrows.length > 0 || boardHighlights.length > 0)) {
                     if (!e.target.closest('button, input, textarea, a, aside')) {
                         clearBoardArrows();
                     }
@@ -4157,41 +4294,192 @@
             });
 
             window.addEventListener('mouseup', (e) => {
-                if (!arrowDrag || e.button !== 2) return;
+                if (!arrowDrag || arrowDrag.isTouch) return;
+                if (typeof arrowDrag.triggerButton === 'number' && e.button !== arrowDrag.triggerButton) return;
                 const drag = arrowDrag;
                 arrowDrag = null;
+                shell.classList.remove('arrow-dragging');
+                if (drag.triggerButton === 0) {
+                    suppressBoardMouseUntil = Date.now() + 260;
+                }
+                commitArrowOrHighlight(drag);
+            });
 
-                if (drag.fromR === drag.toR && drag.fromC === drag.toC) {
-                    // Правый клик на месте — вкл/выкл подсветку этой тёмной клетки
-                    const idx = boardHighlights.findIndex(h => h.r === drag.fromR && h.c === drag.fromC);
-                    if (idx >= 0) {
-                        if (boardHighlights[idx].color === drag.color) boardHighlights.splice(idx, 1);
-                        else boardHighlights[idx].color = drag.color;
+            // ---- СЕНСОРНЫЕ ЭКРАНЫ (ТЕЛЕФОНЫ И ПЛАНШЕТЫ: iOS Safari / iPadOS / Android) ----
+            let touchState = null; // { id, startX, startY, pt, timer, arrowStarted, moved }
+
+            function cancelTouchArrowState() {
+                if (!touchState) return;
+                if (touchState.timer) clearTimeout(touchState.timer);
+                if (touchState.arrowStarted && arrowDrag && arrowDrag.isTouch) {
+                    arrowDrag = null;
+                    shell.classList.remove('arrow-dragging');
+                    renderArrows();
+                }
+                touchState = null;
+            }
+
+            shell.addEventListener('touchstart', (e) => {
+                // Если два пальца (зум/жест) — отменяем рисование
+                if (e.touches.length !== 1) {
+                    cancelTouchArrowState();
+                    return;
+                }
+                const t = e.touches[0];
+                if (!isPointInsideGrid(grid, t.clientX, t.clientY)) return;
+                const pt = getLogicalCoordsFromPointer(t.clientX, t.clientY);
+                if (!pt) return;
+
+                const isDark = (pt.r + pt.c) % 2 === 1;
+
+                // Режим рисования ↗ включён: сразу рисуем стрелку/кружок без ожидания удержания!
+                if (arrowDrawMode) {
+                    if (isDark) {
+                        e.preventDefault();
+                        touchState = {
+                            id: t.identifier,
+                            startX: t.clientX,
+                            startY: t.clientY,
+                            pt,
+                            timer: null,
+                            arrowStarted: true,
+                            moved: false
+                        };
+                        arrowDrag = {
+                            fromR: pt.r, fromC: pt.c,
+                            toR: pt.r, toC: pt.c,
+                            color: selectedArrowColor || 'gold',
+                            isTouch: true
+                        };
+                        shell.classList.add('arrow-dragging');
+                        renderArrows();
                     } else {
-                        boardHighlights.push({ r: drag.fromR, c: drag.fromC, color: drag.color });
+                        // Тап по светлой клетке в режиме ↗ — очищаем все стрелки
+                        e.preventDefault();
+                        clearBoardArrows();
+                        suppressBoardMouseUntil = Date.now() + 500;
                     }
-                } else if (
-                    Math.abs(drag.toR - drag.fromR) === Math.abs(drag.toC - drag.fromC) &&
-                    (drag.fromR + drag.fromC) % 2 === 1 &&
-                    (drag.toR + drag.toC) % 2 === 1
-                ) {
-                    // Стрелка по диагонали чёрных клеток — повторное рисование удаляет её
-                    const idx = boardArrows.findIndex(a =>
-                        a.fromR === drag.fromR && a.fromC === drag.fromC && a.toR === drag.toR && a.toC === drag.toC
-                    );
-                    if (idx >= 0) {
-                        if (boardArrows[idx].color === drag.color) boardArrows.splice(idx, 1);
-                        else boardArrows[idx].color = drag.color;
-                    } else {
-                        boardArrows.push({
-                            fromR: drag.fromR, fromC: drag.fromC,
-                            toR: drag.toR, toC: drag.toC,
-                            color: drag.color
-                        });
+                    return;
+                }
+
+                // Обычный режим: запускаем таймер долгого нажатия (280 мс) на тёмной клетке
+                touchState = {
+                    id: t.identifier,
+                    startX: t.clientX,
+                    startY: t.clientY,
+                    pt,
+                    timer: null,
+                    arrowStarted: false,
+                    moved: false
+                };
+
+                if (isDark) {
+                    touchState.timer = setTimeout(() => {
+                        if (!touchState || touchState.moved) return;
+                        touchState.arrowStarted = true;
+                        arrowDrag = {
+                            fromR: pt.r, fromC: pt.c,
+                            toR: pt.r, toC: pt.c,
+                            color: selectedArrowColor || 'gold',
+                            isTouch: true
+                        };
+                        shell.classList.add('arrow-dragging');
+                        try { if (navigator.vibrate) navigator.vibrate(14); } catch (err) {}
+                        renderArrows();
+                    }, 280);
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!touchState) return;
+                if (e.touches.length !== 1) {
+                    cancelTouchArrowState();
+                    return;
+                }
+                let t = null;
+                for (let i = 0; i < e.touches.length; i++) {
+                    if (e.touches[i].identifier === touchState.id) { t = e.touches[i]; break; }
+                }
+                if (!t) return;
+
+                if (touchState.arrowStarted && arrowDrag && arrowDrag.isTouch) {
+                    // Блокируем прокрутку страницы, пока палец тянет стрелку
+                    e.preventDefault();
+                    const pt = getLogicalCoordsFromPointer(t.clientX, t.clientY);
+                    if (!pt) return;
+                    const snapped = snapToDarkDiagonal(arrowDrag.fromR, arrowDrag.fromC, pt.fR, pt.fC);
+                    if (snapped.toR !== arrowDrag.toR || snapped.toC !== arrowDrag.toC) {
+                        arrowDrag.toR = snapped.toR;
+                        arrowDrag.toC = snapped.toC;
+                        renderArrows();
+                    }
+                } else {
+                    const moveDist = Math.hypot(t.clientX - touchState.startX, t.clientY - touchState.startY);
+                    if (moveDist > 12) {
+                        touchState.moved = true;
+                        if (touchState.timer) {
+                            clearTimeout(touchState.timer);
+                            touchState.timer = null;
+                        }
                     }
                 }
-                renderArrows();
+            }, { passive: false });
+
+            window.addEventListener('touchend', (e) => {
+                if (!touchState) return;
+                let ended = null;
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === touchState.id) { ended = e.changedTouches[i]; break; }
+                }
+                if (!ended) return;
+
+                const st = touchState;
+                if (st.timer) clearTimeout(st.timer);
+                touchState = null;
+
+                if (st.arrowStarted && arrowDrag && arrowDrag.isTouch) {
+                    // Закрепляем стрелку или кружочек и блокируем призрачный клик по шашке
+                    e.preventDefault();
+                    const drag = arrowDrag;
+                    arrowDrag = null;
+                    shell.classList.remove('arrow-dragging');
+                    suppressBoardMouseUntil = Date.now() + 550;
+                    commitArrowOrHighlight(drag);
+                    return;
+                }
+
+                // Быстрое обычное касание по доске (без режима ↗ и без удержания) сбрасывает стрелки
+                if (!st.moved && !arrowDrawMode) {
+                    if (boardArrows.length > 0 || boardHighlights.length > 0) {
+                        clearBoardArrows();
+                    }
+                    if (st.pt && (st.pt.r + st.pt.c) % 2 === 0 && selectedSq && !activeChain) {
+                        selectedSq = null;
+                        renderBoard();
+                    }
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchcancel', () => {
+                cancelTouchArrowState();
             });
+
+            // Сброс стрелок при быстром тапе по пустому фону вокруг доски на iOS/Android
+            let bgTouchStart = null;
+            gameView?.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1 || arrowDrawMode) { bgTouchStart = null; return; }
+                if (e.target.closest('#board-shell, button, input, textarea, a, aside')) { bgTouchStart = null; return; }
+                bgTouchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+            gameView?.addEventListener('touchend', (e) => {
+                if (!bgTouchStart || arrowDrawMode) return;
+                const t = e.changedTouches[0];
+                const dist = t ? Math.hypot(t.clientX - bgTouchStart.x, t.clientY - bgTouchStart.y) : 999;
+                bgTouchStart = null;
+                if (dist < 14 && (boardArrows.length > 0 || boardHighlights.length > 0)) {
+                    clearBoardArrows();
+                }
+            }, { passive: true });
         }
 
         // ============================================================
@@ -4254,6 +4542,7 @@
         }
 
         async function handleSquareClick(r, c) {
+            if (arrowDrawMode || Date.now() < suppressBoardMouseUntil) return;
             if (gameMode === 'review' && autoplayTimer) {
                 stopAutoplay();
             }
@@ -6483,7 +6772,7 @@
         window.confirmReturnToLobby = () => {
             if (document.getElementById('game-view').classList.contains('hidden')) return;
             const doExit = () => {
-                stopOnlineTimers(); stopTurnTimer(); stopAutoplay(); closeGameOverModal(); clearBoardArrows();
+                stopOnlineTimers(); stopTurnTimer(); stopAutoplay(); closeGameOverModal(); clearBoardArrows(); setArrowDrawMode(false);
                 if (pendingInviteResendTimer) { clearInterval(pendingInviteResendTimer); pendingInviteResendTimer = null; }
                 if (currentTopic && mqttClient && mqttConnected) {
                     if (!outgoingRematch || outgoingRematch.topic !== currentTopic) {
